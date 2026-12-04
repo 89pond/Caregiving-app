@@ -197,10 +197,10 @@
 
     // 打刻
     document.getElementById('btn-stamp-in').addEventListener('click', () => {
-      document.getElementById('actual-in-time').value = nowTimeStr();
+      setVal('actual-in-time', nowTimeStr());
     });
     document.getElementById('btn-stamp-out').addEventListener('click', () => {
-      document.getElementById('actual-out-time').value = nowTimeStr();
+      setVal('actual-out-time', nowTimeStr());
     });
 
     // おつり自動計算（要素がある場合のみ）
@@ -210,7 +210,7 @@
       const calcChange = () => {
         const dep = Number(shopDep.value || 0);
         const spent = Number(shopSpt.value || 0);
-        document.getElementById('shop-change').value = dep || spent ? `${dep - spent} 円` : '';
+        setVal('shop-change', dep || spent ? `${dep - spent} 円` : '');
       };
       shopDep.addEventListener('input', calcChange);
       shopSpt.addEventListener('input', calcChange);
@@ -228,7 +228,7 @@
     // マスタ管理
     document.getElementById('master-key-select')?.addEventListener('change', renderMasterManager);
     document.getElementById('btn-master-add')?.addEventListener('click', () => {
-      const key = document.getElementById('master-key-select').value;
+      const key = getVal('master-key-select');
       const input = document.getElementById('master-new-item');
       const val = input.value.trim();
       if (!val) return;
@@ -241,7 +241,7 @@
       input.value = '';
     });
     document.getElementById('btn-master-reset')?.addEventListener('click', () => {
-      const key = document.getElementById('master-key-select').value;
+      const key = getVal('master-key-select');
       if (confirm(`「${MASTER_DEFS[key].label}」の選択肢を初期値に戻しますか？`)) {
         masters[key] = [...MASTER_DEFS[key].defaults];
         saveMasters();
@@ -333,8 +333,8 @@
 
   function openNewForm() {
     document.getElementById('record-form').reset();
-    document.getElementById('record-id').value = '';
-    document.getElementById('service-date').value = filterDateEl.value || todayStr();
+    setVal('record-id', '');
+    setVal('service-date', filterDateEl.value || todayStr());
     updateStatusBadge('draft');
     switchView('form');
   }
@@ -343,94 +343,94 @@
     const r = records.find(item => item.id === id);
     if (!r) return;
     document.getElementById('record-form').reset();
-    document.getElementById('record-id').value = r.id;
+    setVal('record-id', r.id);
     userNameEl.value = r.userName || '';
-    document.getElementById('staff-names').value = r.staffNames || '';
-    document.getElementById('service-date').value = r.serviceDate || '';
-    document.getElementById('start-time').value = r.startTime || '';
-    document.getElementById('end-time').value = r.endTime || '';
-    document.getElementById('record-type').value = r.recordType || '介護記録紙';
+    setVal('staff-names', r.staffNames || '');
+    setVal('service-date', r.serviceDate || '');
+    setVal('start-time', r.startTime || '');
+    setVal('end-time', r.endTime || '');
+    setVal('record-type', r.recordType || '介護記録紙');
     setRadio('billingType', r.billingType || '介護保険');
-    document.getElementById('actual-in-time').value = r.actualInTime || '';
-    document.getElementById('actual-out-time').value = r.actualOutTime || '';
-    document.getElementById('service-code-main').value = r.serviceCodeMain || '';
-    document.getElementById('service-code-add').value = r.serviceCodeAdd || '';
+    setVal('actual-in-time', r.actualInTime || '');
+    setVal('actual-out-time', r.actualOutTime || '');
+    setVal('service-code-main', r.serviceCodeMain || '');
+    setVal('service-code-add', r.serviceCodeAdd || '');
 
     setCheckboxes('precheck', r.precheck || []);
-    document.getElementById('last-defecation-date').value = r.lastDefecationDate || '';
-    document.getElementById('travel-time').value = r.travelTime || '';
-    document.getElementById('travel-distance').value = r.travelDistance || '';
-    document.getElementById('precheck-note').value = r.precheckNote || '';
+    setVal('last-defecation-date', r.lastDefecationDate || '');
+    setVal('travel-time', r.travelTime || '');
+    setVal('travel-distance', r.travelDistance || '');
+    setVal('precheck-note', r.precheckNote || '');
 
-    document.getElementById('vital-temp').value = r.vitalTemp || '';
-    document.getElementById('vital-pulse').value = r.vitalPulse || '';
-    document.getElementById('vital-arrhythmia').checked = !!r.vitalArrhythmia;
-    document.getElementById('vital-bp-high').value = r.vitalBpHigh || '';
-    document.getElementById('vital-bp-low').value = r.vitalBpLow || '';
-    document.getElementById('vital-spo2').value = r.vitalSpo2 || '';
-    document.getElementById('vital-re-temp').value = r.vitalReTemp || '';
-    document.getElementById('vital-re-pulse').value = r.vitalRePulse || '';
-    document.getElementById('vital-re-arrhythmia').checked = !!r.vitalReArrhythmia;
-    document.getElementById('vital-re-bp-high').value = r.vitalReBpHigh || '';
-    document.getElementById('vital-re-bp-low').value = r.vitalReBpLow || '';
-    document.getElementById('vital-re-spo2').value = r.vitalReSpo2 || '';
-    document.getElementById('body-height').value = r.bodyHeight || '';
-    document.getElementById('body-weight').value = r.bodyWeight || '';
-    document.getElementById('vital-note').value = r.vitalNote || '';
+    setVal('vital-temp', r.vitalTemp || '');
+    setVal('vital-pulse', r.vitalPulse || '');
+    setChk('vital-arrhythmia', !!r.vitalArrhythmia);
+    setVal('vital-bp-high', r.vitalBpHigh || '');
+    setVal('vital-bp-low', r.vitalBpLow || '');
+    setVal('vital-spo2', r.vitalSpo2 || '');
+    setVal('vital-re-temp', r.vitalReTemp || '');
+    setVal('vital-re-pulse', r.vitalRePulse || '');
+    setChk('vital-re-arrhythmia', !!r.vitalReArrhythmia);
+    setVal('vital-re-bp-high', r.vitalReBpHigh || '');
+    setVal('vital-re-bp-low', r.vitalReBpLow || '');
+    setVal('vital-re-spo2', r.vitalReSpo2 || '');
+    setVal('body-height', r.bodyHeight || '');
+    setVal('body-weight', r.bodyWeight || '');
+    setVal('vital-note', r.vitalNote || '');
 
-    document.getElementById('body-resp-rate').value = r.bodyRespRate || '';
-    document.getElementById('body-resp-state').value = r.bodyRespState || '';
-    document.getElementById('body-wheeze').value = r.bodyWheeze || '';
-    document.getElementById('body-cough-type').value = r.bodyCoughType || '';
-    document.getElementById('body-cough').value = r.bodyCough || '';
-    document.getElementById('body-sputum-type').value = r.bodySputumType || '';
-    document.getElementById('body-sputum').value = r.bodySputum || '';
-    document.getElementById('body-breath-r').value = r.bodyBreathR || '';
-    document.getElementById('body-breath-l').value = r.bodyBreathL || '';
-    document.getElementById('adv-r-upper-type').value = r.advRUpperType || '';
-    document.getElementById('adv-r-upper-phase').value = r.advRUpperPhase || '';
-    document.getElementById('adv-r-middle-type').value = r.advRMiddleType || '';
-    document.getElementById('adv-r-middle-phase').value = r.advRMiddlePhase || '';
-    document.getElementById('adv-r-lower-type').value = r.advRLowerType || '';
-    document.getElementById('adv-r-lower-phase').value = r.advRLowerPhase || '';
-    document.getElementById('adv-l-upper-type').value = r.advLUpperType || '';
-    document.getElementById('adv-l-upper-phase').value = r.advLUpperPhase || '';
-    document.getElementById('adv-l-lower-type').value = r.advLLowerType || '';
-    document.getElementById('adv-l-lower-phase').value = r.advLLowerPhase || '';
-    document.getElementById('body-edema').value = r.bodyEdema || '';
-    document.getElementById('body-heart-murmur').value = r.bodyHeartMurmur || '';
-    document.getElementById('body-status-note').value = r.bodyStatusNote || '';
+    setVal('body-resp-rate', r.bodyRespRate || '');
+    setVal('body-resp-state', r.bodyRespState || '');
+    setVal('body-wheeze', r.bodyWheeze || '');
+    setVal('body-cough-type', r.bodyCoughType || '');
+    setVal('body-cough', r.bodyCough || '');
+    setVal('body-sputum-type', r.bodySputumType || '');
+    setVal('body-sputum', r.bodySputum || '');
+    setVal('body-breath-r', r.bodyBreathR || '');
+    setVal('body-breath-l', r.bodyBreathL || '');
+    setVal('adv-r-upper-type', r.advRUpperType || '');
+    setVal('adv-r-upper-phase', r.advRUpperPhase || '');
+    setVal('adv-r-middle-type', r.advRMiddleType || '');
+    setVal('adv-r-middle-phase', r.advRMiddlePhase || '');
+    setVal('adv-r-lower-type', r.advRLowerType || '');
+    setVal('adv-r-lower-phase', r.advRLowerPhase || '');
+    setVal('adv-l-upper-type', r.advLUpperType || '');
+    setVal('adv-l-upper-phase', r.advLUpperPhase || '');
+    setVal('adv-l-lower-type', r.advLLowerType || '');
+    setVal('adv-l-lower-phase', r.advLLowerPhase || '');
+    setVal('body-edema', r.bodyEdema || '');
+    setVal('body-heart-murmur', r.bodyHeartMurmur || '');
+    setVal('body-status-note', r.bodyStatusNote || '');
 
     setCheckboxes('excretion', r.excretion || []);
-    document.getElementById('stool-info').value = r.stoolInfo || '';
-    document.getElementById('urine-info').value = r.urineInfo || '';
-    document.getElementById('blood-stool').checked = !!r.bloodStool;
-    document.getElementById('blood-urine').checked = !!r.bloodUrine;
-    document.getElementById('excretion-note').value = r.excretionNote || '';
+    setVal('stool-info', r.stoolInfo || '');
+    setVal('urine-info', r.urineInfo || '');
+    setChk('blood-stool', !!r.bloodStool);
+    setChk('blood-urine', !!r.bloodUrine);
+    setVal('excretion-note', r.excretionNote || '');
 
     setCheckboxes('mealType', r.mealType || []);
-    document.getElementById('meal-appetite').value = r.mealAppetite || '';
-    document.getElementById('meal-content').value = r.mealContent || '';
-    document.getElementById('meal-intake').value = r.mealIntake || '';
-    document.getElementById('water-intake').value = r.waterIntake || '';
-    document.getElementById('meal-note').value = r.mealNote || '';
+    setVal('meal-appetite', r.mealAppetite || '');
+    setVal('meal-content', r.mealContent || '');
+    setVal('meal-intake', r.mealIntake || '');
+    setVal('water-intake', r.waterIntake || '');
+    setVal('meal-note', r.mealNote || '');
 
-    document.getElementById('med-check').checked = !!r.medCheck;
+    setChk('med-check', !!r.medCheck);
     setCheckboxes('mobility', r.mobility || []);
     setCheckboxes('grooming', r.grooming || []);
-    document.getElementById('care1-note').value = r.care1Note || '';
+    setVal('care1-note', r.care1Note || '');
 
     setCheckboxes('care2', r.care2 || []);
-    document.getElementById('care2-note').value = r.care2Note || '';
+    setVal('care2-note', r.care2Note || '');
 
     setCheckboxes('care3', r.care3 || []);
-    document.getElementById('care3-note').value = r.care3Note || '';
+    setVal('care3-note', r.care3Note || '');
 
     setCheckboxes('life', r.life || []);
-    document.getElementById('shop-deposit').value = r.shopDeposit || '';
-    document.getElementById('shop-spent').value = r.shopSpent || '';
-    document.getElementById('shop-change').value = r.shopChange || '';
-    document.getElementById('life-note').value = r.lifeNote || '';
+    setVal('shop-deposit', r.shopDeposit || '');
+    setVal('shop-spent', r.shopSpent || '');
+    setVal('shop-change', r.shopChange || '');
+    setVal('life-note', r.lifeNote || '');
 
     setVal('k-stool-vol', r.kStoolVol);
     setVal('k-stool-prop', r.kStoolProp);
@@ -481,32 +481,32 @@
     setVal('k-lab-other', r.kLabOther);
     setVal('k-lab-note', r.kLabNote);
 
-    document.getElementById('detail-report').value = r.detailReport || '';
+    setVal('detail-report', r.detailReport || '');
     setCheckboxes('exitCheck', r.exitCheck || []);
-    document.getElementById('family-msg').value = r.familyMsg || '';
-    document.getElementById('handover-msg').value = r.handoverMsg || '';
-    document.getElementById('condition-status').value = r.conditionStatus || '安定';
-    document.getElementById('importance-level').value = r.importanceLevel || '1';
+    setVal('family-msg', r.familyMsg || '');
+    setVal('handover-msg', r.handoverMsg || '');
+    setVal('condition-status', r.conditionStatus || '安定');
+    setVal('importance-level', r.importanceLevel || '1');
 
-    document.getElementById('kango-resp-rate').value = r.kangoRespRate || '';
-    document.getElementById('kango-resp-note').value = r.kangoRespNote || '';
-    document.getElementById('kango-skin').value = r.kangoSkin || '';
-    document.getElementById('kango-pain').value = r.kangoPain || '';
-    document.getElementById('kango-bs').value = r.kangoBs || '';
-    document.getElementById('kango-bs-time').value = r.kangoBsTime || '';
-    document.getElementById('kango-sleep').value = r.kangoSleep || '';
-    document.getElementById('kango-foley-vol').value = r.kangoFoleyVol || '';
-    document.getElementById('kango-foley-state').value = r.kangoFoleyState || '';
+    setVal('kango-resp-rate', r.kangoRespRate || '');
+    setVal('kango-resp-note', r.kangoRespNote || '');
+    setVal('kango-skin', r.kangoSkin || '');
+    setVal('kango-pain', r.kangoPain || '');
+    setVal('kango-bs', r.kangoBs || '');
+    setVal('kango-bs-time', r.kangoBsTime || '');
+    setVal('kango-sleep', r.kangoSleep || '');
+    setVal('kango-foley-vol', r.kangoFoleyVol || '');
+    setVal('kango-foley-state', r.kangoFoleyState || '');
     setCheckboxes('kangoCare', r.kangoCare || []);
-    document.getElementById('kango-care-detail').value = r.kangoCareDetail || '';
-    document.getElementById('riha-count').value = r.rihaCount || '';
+    setVal('kango-care-detail', r.kangoCareDetail || '');
+    setVal('riha-count', r.rihaCount || '');
     setCheckboxes('rihaItems', r.rihaItems || []);
-    document.getElementById('riha-note').value = r.rihaNote || '';
-    document.getElementById('seishin-place').value = r.seishinPlace || '';
-    document.getElementById('seishin-next-date').value = r.seishinNextDate || '';
-    document.getElementById('seishin-life').value = r.seishinLife || '';
-    document.getElementById('seishin-mental').value = r.seishinMental || '';
-    document.getElementById('seishin-care').value = r.seishinCare || '';
+    setVal('riha-note', r.rihaNote || '');
+    setVal('seishin-place', r.seishinPlace || '');
+    setVal('seishin-next-date', r.seishinNextDate || '');
+    setVal('seishin-life', r.seishinLife || '');
+    setVal('seishin-mental', r.seishinMental || '');
+    setVal('seishin-care', r.seishinCare || '');
 
     updateStatusBadge(r.status);
     switchView('form');
@@ -525,96 +525,96 @@
 
   function collectFormData(status) {
     return {
-      id: document.getElementById('record-id').value || `rec_${Date.now()}`,
+      id: getVal('record-id') || `rec_${Date.now()}`,
       status,
       updatedAt: new Date().toISOString(),
       userName: userNameEl.value.trim(),
-      staffNames: document.getElementById('staff-names').value.trim(),
-      serviceDate: document.getElementById('service-date').value,
-      startTime: document.getElementById('start-time').value,
-      endTime: document.getElementById('end-time').value,
-      recordType: document.getElementById('record-type').value,
+      staffNames: getVal('staff-names').trim(),
+      serviceDate: getVal('service-date'),
+      startTime: getVal('start-time'),
+      endTime: getVal('end-time'),
+      recordType: getVal('record-type'),
       billingType: getRadio('billingType'),
-      actualInTime: document.getElementById('actual-in-time').value,
-      actualOutTime: document.getElementById('actual-out-time').value,
-      serviceCodeMain: document.getElementById('service-code-main').value.trim(),
-      serviceCodeAdd: document.getElementById('service-code-add').value.trim(),
+      actualInTime: getVal('actual-in-time'),
+      actualOutTime: getVal('actual-out-time'),
+      serviceCodeMain: getVal('service-code-main').trim(),
+      serviceCodeAdd: getVal('service-code-add').trim(),
 
       precheck: getCheckboxes('precheck'),
-      lastDefecationDate: document.getElementById('last-defecation-date').value,
-      travelTime: document.getElementById('travel-time').value,
-      travelDistance: document.getElementById('travel-distance').value,
-      precheckNote: document.getElementById('precheck-note').value,
+      lastDefecationDate: getVal('last-defecation-date'),
+      travelTime: getVal('travel-time'),
+      travelDistance: getVal('travel-distance'),
+      precheckNote: getVal('precheck-note'),
 
-      vitalTemp: document.getElementById('vital-temp').value,
-      vitalPulse: document.getElementById('vital-pulse').value,
-      vitalArrhythmia: document.getElementById('vital-arrhythmia').checked,
-      vitalBpHigh: document.getElementById('vital-bp-high').value,
-      vitalBpLow: document.getElementById('vital-bp-low').value,
-      vitalSpo2: document.getElementById('vital-spo2').value,
-      vitalReTemp: document.getElementById('vital-re-temp').value,
-      vitalRePulse: document.getElementById('vital-re-pulse').value,
-      vitalReArrhythmia: document.getElementById('vital-re-arrhythmia').checked,
-      vitalReBpHigh: document.getElementById('vital-re-bp-high').value,
-      vitalReBpLow: document.getElementById('vital-re-bp-low').value,
-      vitalReSpo2: document.getElementById('vital-re-spo2').value,
-      bodyHeight: document.getElementById('body-height').value,
-      bodyWeight: document.getElementById('body-weight').value,
-      vitalNote: document.getElementById('vital-note').value,
+      vitalTemp: getVal('vital-temp'),
+      vitalPulse: getVal('vital-pulse'),
+      vitalArrhythmia: getChk('vital-arrhythmia'),
+      vitalBpHigh: getVal('vital-bp-high'),
+      vitalBpLow: getVal('vital-bp-low'),
+      vitalSpo2: getVal('vital-spo2'),
+      vitalReTemp: getVal('vital-re-temp'),
+      vitalRePulse: getVal('vital-re-pulse'),
+      vitalReArrhythmia: getChk('vital-re-arrhythmia'),
+      vitalReBpHigh: getVal('vital-re-bp-high'),
+      vitalReBpLow: getVal('vital-re-bp-low'),
+      vitalReSpo2: getVal('vital-re-spo2'),
+      bodyHeight: getVal('body-height'),
+      bodyWeight: getVal('body-weight'),
+      vitalNote: getVal('vital-note'),
 
-      bodyRespRate: document.getElementById('body-resp-rate').value,
-      bodyRespState: document.getElementById('body-resp-state').value,
-      bodyWheeze: document.getElementById('body-wheeze').value,
-      bodyCoughType: document.getElementById('body-cough-type').value,
-      bodyCough: document.getElementById('body-cough').value,
-      bodySputumType: document.getElementById('body-sputum-type').value,
-      bodySputum: document.getElementById('body-sputum').value,
-      bodyBreathR: document.getElementById('body-breath-r').value,
-      bodyBreathL: document.getElementById('body-breath-l').value,
-      advRUpperType: document.getElementById('adv-r-upper-type').value,
-      advRUpperPhase: document.getElementById('adv-r-upper-phase').value,
-      advRMiddleType: document.getElementById('adv-r-middle-type').value,
-      advRMiddlePhase: document.getElementById('adv-r-middle-phase').value,
-      advRLowerType: document.getElementById('adv-r-lower-type').value,
-      advRLowerPhase: document.getElementById('adv-r-lower-phase').value,
-      advLUpperType: document.getElementById('adv-l-upper-type').value,
-      advLUpperPhase: document.getElementById('adv-l-upper-phase').value,
-      advLLowerType: document.getElementById('adv-l-lower-type').value,
-      advLLowerPhase: document.getElementById('adv-l-lower-phase').value,
-      bodyEdema: document.getElementById('body-edema').value,
-      bodyHeartMurmur: document.getElementById('body-heart-murmur').value,
-      bodyStatusNote: document.getElementById('body-status-note').value,
+      bodyRespRate: getVal('body-resp-rate'),
+      bodyRespState: getVal('body-resp-state'),
+      bodyWheeze: getVal('body-wheeze'),
+      bodyCoughType: getVal('body-cough-type'),
+      bodyCough: getVal('body-cough'),
+      bodySputumType: getVal('body-sputum-type'),
+      bodySputum: getVal('body-sputum'),
+      bodyBreathR: getVal('body-breath-r'),
+      bodyBreathL: getVal('body-breath-l'),
+      advRUpperType: getVal('adv-r-upper-type'),
+      advRUpperPhase: getVal('adv-r-upper-phase'),
+      advRMiddleType: getVal('adv-r-middle-type'),
+      advRMiddlePhase: getVal('adv-r-middle-phase'),
+      advRLowerType: getVal('adv-r-lower-type'),
+      advRLowerPhase: getVal('adv-r-lower-phase'),
+      advLUpperType: getVal('adv-l-upper-type'),
+      advLUpperPhase: getVal('adv-l-upper-phase'),
+      advLLowerType: getVal('adv-l-lower-type'),
+      advLLowerPhase: getVal('adv-l-lower-phase'),
+      bodyEdema: getVal('body-edema'),
+      bodyHeartMurmur: getVal('body-heart-murmur'),
+      bodyStatusNote: getVal('body-status-note'),
 
       excretion: getCheckboxes('excretion'),
-      stoolInfo: document.getElementById('stool-info').value,
-      urineInfo: document.getElementById('urine-info').value,
-      bloodStool: document.getElementById('blood-stool').checked,
-      bloodUrine: document.getElementById('blood-urine').checked,
-      excretionNote: document.getElementById('excretion-note').value,
+      stoolInfo: getVal('stool-info'),
+      urineInfo: getVal('urine-info'),
+      bloodStool: getChk('blood-stool'),
+      bloodUrine: getChk('blood-urine'),
+      excretionNote: getVal('excretion-note'),
 
       mealType: getCheckboxes('mealType'),
-      mealAppetite: document.getElementById('meal-appetite').value,
-      mealContent: document.getElementById('meal-content').value,
-      mealIntake: document.getElementById('meal-intake').value,
-      waterIntake: document.getElementById('water-intake').value,
-      mealNote: document.getElementById('meal-note').value,
+      mealAppetite: getVal('meal-appetite'),
+      mealContent: getVal('meal-content'),
+      mealIntake: getVal('meal-intake'),
+      waterIntake: getVal('water-intake'),
+      mealNote: getVal('meal-note'),
 
-      medCheck: document.getElementById('med-check').checked,
+      medCheck: getChk('med-check'),
       mobility: getCheckboxes('mobility'),
       grooming: getCheckboxes('grooming'),
-      care1Note: document.getElementById('care1-note').value,
+      care1Note: getVal('care1-note'),
 
       care2: getCheckboxes('care2'),
-      care2Note: document.getElementById('care2-note').value,
+      care2Note: getVal('care2-note'),
 
       care3: getCheckboxes('care3'),
-      care3Note: document.getElementById('care3-note').value,
+      care3Note: getVal('care3-note'),
 
       life: getCheckboxes('life'),
-      shopDeposit: document.getElementById('shop-deposit').value,
-      shopSpent: document.getElementById('shop-spent').value,
-      shopChange: document.getElementById('shop-change').value,
-      lifeNote: document.getElementById('life-note').value,
+      shopDeposit: getVal('shop-deposit'),
+      shopSpent: getVal('shop-spent'),
+      shopChange: getVal('shop-change'),
+      lifeNote: getVal('life-note'),
 
       kStoolVol: getVal('k-stool-vol'),
       kStoolProp: getVal('k-stool-prop'),
@@ -665,37 +665,37 @@
       kLabOther: getVal('k-lab-other'),
       kLabNote: getVal('k-lab-note'),
 
-      detailReport: document.getElementById('detail-report').value,
+      detailReport: getVal('detail-report'),
       exitCheck: getCheckboxes('exitCheck'),
-      familyMsg: document.getElementById('family-msg').value,
-      handoverMsg: document.getElementById('handover-msg').value,
-      conditionStatus: document.getElementById('condition-status').value,
-      importanceLevel: document.getElementById('importance-level').value,
+      familyMsg: getVal('family-msg'),
+      handoverMsg: getVal('handover-msg'),
+      conditionStatus: getVal('condition-status'),
+      importanceLevel: getVal('importance-level'),
 
-      kangoRespRate: document.getElementById('kango-resp-rate').value,
-      kangoRespNote: document.getElementById('kango-resp-note').value,
-      kangoSkin: document.getElementById('kango-skin').value,
-      kangoPain: document.getElementById('kango-pain').value,
-      kangoBs: document.getElementById('kango-bs').value,
-      kangoBsTime: document.getElementById('kango-bs-time').value,
-      kangoSleep: document.getElementById('kango-sleep').value,
-      kangoFoleyVol: document.getElementById('kango-foley-vol').value,
-      kangoFoleyState: document.getElementById('kango-foley-state').value,
+      kangoRespRate: getVal('kango-resp-rate'),
+      kangoRespNote: getVal('kango-resp-note'),
+      kangoSkin: getVal('kango-skin'),
+      kangoPain: getVal('kango-pain'),
+      kangoBs: getVal('kango-bs'),
+      kangoBsTime: getVal('kango-bs-time'),
+      kangoSleep: getVal('kango-sleep'),
+      kangoFoleyVol: getVal('kango-foley-vol'),
+      kangoFoleyState: getVal('kango-foley-state'),
       kangoCare: getCheckboxes('kangoCare'),
-      kangoCareDetail: document.getElementById('kango-care-detail').value,
-      rihaCount: document.getElementById('riha-count').value,
+      kangoCareDetail: getVal('kango-care-detail'),
+      rihaCount: getVal('riha-count'),
       rihaItems: getCheckboxes('rihaItems'),
-      rihaNote: document.getElementById('riha-note').value,
-      seishinPlace: document.getElementById('seishin-place').value,
-      seishinNextDate: document.getElementById('seishin-next-date').value,
-      seishinLife: document.getElementById('seishin-life').value,
-      seishinMental: document.getElementById('seishin-mental').value,
-      seishinCare: document.getElementById('seishin-care').value,
+      rihaNote: getVal('riha-note'),
+      seishinPlace: getVal('seishin-place'),
+      seishinNextDate: getVal('seishin-next-date'),
+      seishinLife: getVal('seishin-life'),
+      seishinMental: getVal('seishin-mental'),
+      seishinCare: getVal('seishin-care'),
     };
   }
 
   function saveForm(status) {
-    if (!userNameEl.value.trim() || !document.getElementById('service-date').value) {
+    if (!userNameEl.value.trim() || !getVal('service-date')) {
       alert('利用者名と提供日は必須です。');
       return;
     }
@@ -704,7 +704,7 @@
     if (idx >= 0) records[idx] = data;
     else records.push(data);
 
-    document.getElementById('record-id').value = data.id;
+    setVal('record-id', data.id);
     saveRecords();
     updateStatusBadge(status);
     alert(status === 'confirmed' ? '記録を確定保存しました。' : '一時保存しました。');
