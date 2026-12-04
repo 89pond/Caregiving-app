@@ -267,9 +267,209 @@
           </details>
         </div>
 
+        <!-- 5. 排泄 -->
+        <div class="card">
+          <h2 class="card-title">5. 排泄</h2>
+          <div class="sub-section">
+            <h3>排便</h3>
+            <div class="grid-3">
+              <div class="field"><label>排便量</label><select id="k-stool-vol"><option value="">未選択</option><option value="小">小</option><option value="中">中</option><option value="多">多</option></select></div>
+              <div class="field"><label>便性状</label><select id="k-stool-prop"><option value="">未選択</option><option value="下痢">下痢</option><option value="軟便">軟便</option><option value="普通便">普通便</option><option value="硬便">硬便</option></select></div>
+              <div class="field"><label>腸蠕動</label><select id="k-bowel-sound"><option value="">未選択</option><option value="弱い">弱い</option><option value="良">良</option><option value="亢進">亢進</option></select></div>
+            </div>
+            <div class="checkbox-grid mt-sm">
+              <label><input type="checkbox" id="k-blood-stool"> 血便</label>
+              <label><input type="checkbox" id="k-abd-dist"> 腹部膨満</label>
+              <label><input type="checkbox" id="k-flatus"> 排ガス</label>
+            </div>
+            <div class="field mt-sm"><label>排便 特記（200字）</label><input type="text" id="k-stool-note" maxlength="200"></div>
+          </div>
+
+          <div class="sub-section">
+            <h3>排尿</h3>
+            <div class="grid-4">
+              <div class="field"><label>排尿量</label><select id="k-urine-vol"><option value="">未選択</option><option value="小">小</option><option value="中">中</option><option value="多">多</option></select></div>
+              <div class="field"><label>頻度</label><input type="text" id="k-urine-freq" placeholder="自由入力"></div>
+              <div class="field"><label>フォーレ排尿量 (ml)</label><input type="number" id="k-foley-ml" min="0"></div>
+              <div class="field"><label>フォーレ計測時刻</label><input type="time" id="k-foley-time"></div>
+            </div>
+            <div class="checkbox-grid mt-sm">
+              <label><input type="checkbox" id="k-blood-urine"> 血尿</label>
+              <label><input type="checkbox" name="kUrineProp" value="混濁"> 混濁</label>
+              <label><input type="checkbox" name="kUrineProp" value="浮遊物"> 浮遊物</label>
+              <label><input type="checkbox" name="kUrineProp" value="尿漏れ"> 尿漏れ</label>
+            </div>
+            <div class="field mt-sm"><label>排尿 特記（200字）</label><input type="text" id="k-urine-note" maxlength="200"></div>
+          </div>
+
+          <div class="sub-section">
+            <h3>排泄の介助</h3>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="kExcretionCare" value="排泄介助"> 排泄介助</label>
+              <label><input type="checkbox" name="kExcretionCare" value="陰洗（陰部）"> 陰洗（陰部）</label>
+              <label><input type="checkbox" name="kExcretionCare" value="陰洗（臀部）"> 陰洗（臀部）</label>
+              <label><input type="checkbox" name="kExcretionCare" value="おむつ交換"> おむつ交換</label>
+            </div>
+            <div class="field mt-sm"><label>排泄介助 特記（200字）</label><input type="text" id="k-excretion-care-note" maxlength="200"></div>
+          </div>
+        </div>
+
+        <!-- 6. 保清 -->
+        <div class="card">
+          <h2 class="card-title">6. 保清</h2>
+          <div class="grid-3">
+            <div class="field"><label>入浴介助</label><select id="k-bath-care"><option value="">未選択</option><option value="有">有</option><option value="無">無</option></select></div>
+            <div class="field"><label>入浴方法</label><select id="k-bath-method"><option value="">未選択</option><option value="入浴">入浴</option><option value="シャワー浴">シャワー浴</option></select></div>
+            <div class="field"><label>更衣介助</label><select id="k-dressing"><option value="">未選択</option><option value="一部介助">一部介助</option><option value="全介助">全介助</option></select></div>
+          </div>
+          <div class="checkbox-grid mt-sm">
+            <label><input type="checkbox" name="kBathPart" value="手浴"> 手浴</label>
+            <label><input type="checkbox" name="kBathPart" value="足浴"> 足浴</label>
+            <label><input type="checkbox" name="kBathPart" value="陰部洗浄"> 陰部洗浄</label>
+            <label><input type="checkbox" name="kBathPart" value="臀部洗浄"> 臀部洗浄</label>
+            <label><input type="checkbox" id="k-sheet-change"> シーツ交換</label>
+          </div>
+          <div class="grid-2 mt-sm">
+            <div class="field"><label>清拭 部位</label><input type="text" id="k-wipe-part" placeholder="自由入力"></div>
+            <div class="field"><label>保清 特記（200字）</label><input type="text" id="k-clean-note" maxlength="200"></div>
+          </div>
+          <div class="sub-section">
+            <h3>身体整容</h3>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="kGrooming" value="洗髪"> 洗髪</label>
+              <label><input type="checkbox" name="kGrooming" value="洗顔"> 洗顔</label>
+              <label><input type="checkbox" name="kGrooming" value="耳掃除"> 耳掃除</label>
+              <label><input type="checkbox" name="kGrooming" value="整容"> 整容</label>
+              <label><input type="checkbox" name="kGrooming" value="整髪"> 整髪</label>
+              <label><input type="checkbox" name="kGrooming" value="髭剃り"> 髭剃り</label>
+              <label><input type="checkbox" name="kGrooming" value="爪切り(手)"> 爪切り(手)</label>
+              <label><input type="checkbox" name="kGrooming" value="爪切り(足)"> 爪切り(足)</label>
+              <label><input type="checkbox" name="kGrooming" value="含嗽"> 含嗽</label>
+              <label><input type="checkbox" name="kGrooming" value="歯磨き"> 歯磨き</label>
+              <label><input type="checkbox" name="kGrooming" value="口腔清拭"> 口腔清拭</label>
+              <label><input type="checkbox" name="kGrooming" value="義歯洗浄"> 義歯洗浄</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. 処置 -->
+        <div class="card">
+          <h2 class="card-title">7. 処置</h2>
+          <div class="sub-section">
+            <h3>経管栄養</h3>
+            <div class="grid-4">
+              <div class="field"><label>種類</label><select id="k-tube-type"><option value="">未選択</option><option value="胃ろう">胃ろう</option><option value="経鼻">経鼻</option><option value="腸ろう">腸ろう</option></select></div>
+              <div class="field"><label>バルーン水交換 (ml)</label><input type="number" id="k-balloon-ml" min="0"></div>
+              <div class="field"><label>固形注入量 (ml)</label><input type="number" id="k-solid-ml" min="0"></div>
+              <div class="field"><label>水分注入量 (ml)</label><input type="number" id="k-water-ml" min="0"></div>
+            </div>
+          </div>
+          <div class="sub-section">
+            <h3>排便処置・吸引・泌尿器・HOT・死後処置</h3>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="kProc" value="下剤"> 下剤</label>
+              <label><input type="checkbox" name="kProc" value="座薬"> 座薬</label>
+              <label><input type="checkbox" name="kProc" value="浣腸"> 浣腸</label>
+              <label><input type="checkbox" name="kProc" value="摘便"> 摘便</label>
+              <label><input type="checkbox" name="kProc" value="ストマパウチ交換"> ストマパウチ交換</label>
+              <label><input type="checkbox" name="kProc" value="吸引(経鼻)"> 吸引(経鼻)</label>
+              <label><input type="checkbox" name="kProc" value="吸引(口腔)"> 吸引(口腔)</label>
+              <label><input type="checkbox" name="kProc" value="吸引(カニューレ内)"> 吸引(カニューレ内)</label>
+              <label><input type="checkbox" name="kProc" value="吸入"> 吸入</label>
+              <label><input type="checkbox" name="kProc" value="膀胱洗浄"> 膀胱洗浄</label>
+              <label><input type="checkbox" name="kProc" value="在宅酸素療法(HOT)"> 在宅酸素(HOT)</label>
+              <label><input type="checkbox" name="kProc" value="死後処置(エンゼルケア)"> 死後処置</label>
+            </div>
+            <div class="grid-3 mt-sm">
+              <div class="field"><label>浣腸量 / 洗浄液 (ml)</label><input type="number" id="k-proc-ml" min="0"></div>
+              <div class="field"><label>カテーテル交換 (Fr)</label><input type="number" id="k-cath-fr" min="0"></div>
+              <div class="field"><label>HOT 酸素流量 (L/分)</label><input type="number" id="k-hot-flow" step="0.5" min="0"></div>
+            </div>
+          </div>
+          <div class="sub-section">
+            <h3>創傷・褥瘡・皮膚・投薬処置</h3>
+            <div class="grid-2">
+              <div class="field"><label>創傷/褥瘡/皮膚（部位・処置・薬剤）</label><input type="text" id="k-wound-info" placeholder="例: 右下腿 / 軟膏塗布 / ゲーベンクリーム"></div>
+              <div class="field"><label>投薬処置（方法・目的・部位・薬剤）</label><input type="text" id="k-med-info" placeholder="例: 服薬 / インスリン等"></div>
+            </div>
+            <div class="field mt-sm"><label>処置 特記（200字）</label><input type="text" id="k-proc-note" maxlength="200"></div>
+          </div>
+        </div>
+
+        <!-- 8. 医療機器等操作・管理指導 -->
+        <div class="card">
+          <h2 class="card-title">8. 医療機器等操作・管理指導</h2>
+          <div class="checkbox-grid">
+            <label><input type="checkbox" name="kDevice" value="経管栄養"> 経管栄養</label>
+            <label><input type="checkbox" name="kDevice" value="吸引"> 吸引</label>
+            <label><input type="checkbox" name="kDevice" value="HOT"> HOT</label>
+            <label><input type="checkbox" name="kDevice" value="気管カニューレ"> 気管カニューレ</label>
+            <label><input type="checkbox" name="kDevice" value="人工呼吸器"> 人工呼吸器</label>
+            <label><input type="checkbox" name="kDevice" value="膀胱留置カテーテル"> 膀胱留置カテーテル</label>
+            <label><input type="checkbox" name="kDevice" value="人工肛門"> 人工肛門</label>
+            <label><input type="checkbox" name="kDevice" value="中心静脈栄養"> 中心静脈栄養</label>
+            <label><input type="checkbox" name="kDevice" value="胃瘻"> 胃瘻</label>
+            <label><input type="checkbox" name="kDevice" value="ポート"> ポート</label>
+            <label><input type="checkbox" name="kDevice" value="自己導尿"> 自己導尿</label>
+            <label><input type="checkbox" name="kDevice" value="インスリン自己注射"> インスリン自己注射</label>
+            <label><input type="checkbox" name="kDevice" value="緩和ケア"> 緩和ケア</label>
+            <label><input type="checkbox" name="kDevice" value="褥瘡"> 褥瘡</label>
+            <label><input type="checkbox" name="kDevice" value="内服管理"> 内服管理</label>
+            <label><input type="checkbox" name="kDevice" value="感染予防指導"> 感染予防指導</label>
+            <label><input type="checkbox" name="kDevice" value="点滴管理"> 点滴管理</label>
+            <label><input type="checkbox" name="kDevice" value="ターミナルケア"> ターミナルケア</label>
+          </div>
+          <div class="grid-2 mt-sm">
+            <div class="field"><label>家族指導</label><input type="text" id="k-family-guide" placeholder="自由入力"></div>
+            <div class="field"><label>医療機器等 特記（200字）</label><input type="text" id="k-device-note" maxlength="200"></div>
+          </div>
+        </div>
+
+        <!-- 9. リハビリテーション -->
+        <div class="card">
+          <h2 class="card-title">9. リハビリテーション</h2>
+          <div class="checkbox-grid">
+            <label><input type="checkbox" name="kRiha" value="寝返り"> 寝返り</label>
+            <label><input type="checkbox" name="kRiha" value="起き上がり"> 起き上がり</label>
+            <label><input type="checkbox" name="kRiha" value="座位保持"> 座位保持</label>
+            <label><input type="checkbox" name="kRiha" value="立位保持"> 立位保持</label>
+            <label><input type="checkbox" name="kRiha" value="移乗動作"> 移乗動作</label>
+            <label><input type="checkbox" name="kRiha" value="歩行練習"> 歩行練習</label>
+            <label><input type="checkbox" name="kRiha" value="食事動作"> 食事動作</label>
+            <label><input type="checkbox" name="kRiha" value="入浴動作"> 入浴動作</label>
+            <label><input type="checkbox" name="kRiha" value="トイレ動作"> トイレ動作</label>
+            <label><input type="checkbox" name="kRiha" value="更衣動作"> 更衣動作</label>
+            <label><input type="checkbox" name="kRiha" value="嚥下練習"> 嚥下練習</label>
+            <label><input type="checkbox" name="kRiha" value="ROMex"> ROMex</label>
+            <label><input type="checkbox" name="kRiha" value="ストレッチ"> ストレッチ</label>
+            <label><input type="checkbox" name="kRiha" value="筋力増強練習"> 筋力増強練習</label>
+            <label><input type="checkbox" name="kRiha" value="呼吸練習"> 呼吸練習</label>
+            <label><input type="checkbox" name="kRiha" value="ポジショニング"> ポジショニング</label>
+            <label><input type="checkbox" name="kRiha" value="マッサージ"> マッサージ</label>
+            <label><input type="checkbox" name="kRiha" value="高次脳機能(言語/記憶/注意)"> 高次脳機能訓練</label>
+          </div>
+          <div class="field mt-sm"><label>リハビリテーション 特記・その他（200字）</label><input type="text" id="k-riha-note" maxlength="200"></div>
+        </div>
+
+        <!-- 10. 検査 -->
+        <div class="card">
+          <h2 class="card-title">10. 検査</h2>
+          <div class="checkbox-grid">
+            <label><input type="checkbox" name="kLab" value="一般検査"> 一般検査</label>
+            <label><input type="checkbox" name="kLab" value="血液検査"> 血液検査</label>
+            <label><input type="checkbox" name="kLab" value="生化学検査"> 生化学検査</label>
+            <label><input type="checkbox" name="kLab" value="細菌検査"> 細菌検査</label>
+            <label><input type="checkbox" name="kLab" value="病理検査"> 病理検査</label>
+          </div>
+          <div class="grid-2 mt-sm">
+            <div class="field"><label>検査 その他</label><input type="text" id="k-lab-other" placeholder="自由入力"></div>
+            <div class="field"><label>検査 特記（200字）</label><input type="text" id="k-lab-note" maxlength="200"></div>
+          </div>
+        </div>
+
         <!-- 詳細報告・退出確認・申送り -->
         <div class="card">
-          <h2 class="card-title">5. 詳細報告・退出確認・申送り</h2>
+          <h2 class="card-title">11. 詳細報告・退出確認・申送り</h2>
           <div class="field">
             <label>詳細報告（備考・2000文字以内）</label>
             <textarea id="detail-report" maxlength="2000" rows="3"></textarea>

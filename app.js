@@ -114,14 +114,18 @@
       document.getElementById('actual-out-time').value = nowTimeStr();
     });
 
-    // おつり自動計算
-    const calcChange = () => {
-      const dep = Number(document.getElementById('shop-deposit').value || 0);
-      const spent = Number(document.getElementById('shop-spent').value || 0);
-      document.getElementById('shop-change').value = dep || spent ? `${dep - spent} 円` : '';
-    };
-    document.getElementById('shop-deposit').addEventListener('input', calcChange);
-    document.getElementById('shop-spent').addEventListener('input', calcChange);
+    // おつり自動計算（要素がある場合のみ）
+    const shopDep = document.getElementById('shop-deposit');
+    const shopSpt = document.getElementById('shop-spent');
+    if (shopDep && shopSpt) {
+      const calcChange = () => {
+        const dep = Number(shopDep.value || 0);
+        const spent = Number(shopSpt.value || 0);
+        document.getElementById('shop-change').value = dep || spent ? `${dep - spent} 円` : '';
+      };
+      shopDep.addEventListener('input', calcChange);
+      shopSpt.addEventListener('input', calcChange);
+    }
 
     // 保存・印刷
     document.getElementById('btn-save-draft').addEventListener('click', () => saveForm('draft'));
@@ -314,6 +318,55 @@
     document.getElementById('shop-change').value = r.shopChange || '';
     document.getElementById('life-note').value = r.lifeNote || '';
 
+    setVal('k-stool-vol', r.kStoolVol);
+    setVal('k-stool-prop', r.kStoolProp);
+    setVal('k-bowel-sound', r.kBowelSound);
+    setChk('k-blood-stool', r.kBloodStool);
+    setChk('k-abd-dist', r.kAbdDist);
+    setChk('k-flatus', r.kFlatus);
+    setVal('k-stool-note', r.kStoolNote);
+    setVal('k-urine-vol', r.kUrineVol);
+    setVal('k-urine-freq', r.kUrineFreq);
+    setVal('k-foley-ml', r.kFoleyMl);
+    setVal('k-foley-time', r.kFoleyTime);
+    setChk('k-blood-urine', r.kBloodUrine);
+    setCheckboxes('kUrineProp', r.kUrineProp || []);
+    setVal('k-urine-note', r.kUrineNote);
+    setCheckboxes('kExcretionCare', r.kExcretionCare || []);
+    setVal('k-excretion-care-note', r.kExcretionCareNote);
+
+    setVal('k-bath-care', r.kBathCare);
+    setVal('k-bath-method', r.kBathMethod);
+    setVal('k-dressing', r.kDressing);
+    setCheckboxes('kBathPart', r.kBathPart || []);
+    setChk('k-sheet-change', r.kSheetChange);
+    setVal('k-wipe-part', r.kWipePart);
+    setVal('k-clean-note', r.kCleanNote);
+    setCheckboxes('kGrooming', r.kGrooming || []);
+
+    setVal('k-tube-type', r.kTubeType);
+    setVal('k-balloon-ml', r.kBalloonMl);
+    setVal('k-solid-ml', r.kSolidMl);
+    setVal('k-water-ml', r.kWaterMl);
+    setCheckboxes('kProc', r.kProc || []);
+    setVal('k-proc-ml', r.kProcMl);
+    setVal('k-cath-fr', r.kCathFr);
+    setVal('k-hot-flow', r.kHotFlow);
+    setVal('k-wound-info', r.kWoundInfo);
+    setVal('k-med-info', r.kMedInfo);
+    setVal('k-proc-note', r.kProcNote);
+
+    setCheckboxes('kDevice', r.kDevice || []);
+    setVal('k-family-guide', r.kFamilyGuide);
+    setVal('k-device-note', r.kDeviceNote);
+
+    setCheckboxes('kRiha', r.kRiha || []);
+    setVal('k-riha-note', r.kRihaNote);
+
+    setCheckboxes('kLab', r.kLab || []);
+    setVal('k-lab-other', r.kLabOther);
+    setVal('k-lab-note', r.kLabNote);
+
     document.getElementById('detail-report').value = r.detailReport || '';
     setCheckboxes('exitCheck', r.exitCheck || []);
     document.getElementById('family-msg').value = r.familyMsg || '';
@@ -448,6 +501,55 @@
       shopSpent: document.getElementById('shop-spent').value,
       shopChange: document.getElementById('shop-change').value,
       lifeNote: document.getElementById('life-note').value,
+
+      kStoolVol: getVal('k-stool-vol'),
+      kStoolProp: getVal('k-stool-prop'),
+      kBowelSound: getVal('k-bowel-sound'),
+      kBloodStool: getChk('k-blood-stool'),
+      kAbdDist: getChk('k-abd-dist'),
+      kFlatus: getChk('k-flatus'),
+      kStoolNote: getVal('k-stool-note'),
+      kUrineVol: getVal('k-urine-vol'),
+      kUrineFreq: getVal('k-urine-freq'),
+      kFoleyMl: getVal('k-foley-ml'),
+      kFoleyTime: getVal('k-foley-time'),
+      kBloodUrine: getChk('k-blood-urine'),
+      kUrineProp: getCheckboxes('kUrineProp'),
+      kUrineNote: getVal('k-urine-note'),
+      kExcretionCare: getCheckboxes('kExcretionCare'),
+      kExcretionCareNote: getVal('k-excretion-care-note'),
+
+      kBathCare: getVal('k-bath-care'),
+      kBathMethod: getVal('k-bath-method'),
+      kDressing: getVal('k-dressing'),
+      kBathPart: getCheckboxes('kBathPart'),
+      kSheetChange: getChk('k-sheet-change'),
+      kWipePart: getVal('k-wipe-part'),
+      kCleanNote: getVal('k-clean-note'),
+      kGrooming: getCheckboxes('kGrooming'),
+
+      kTubeType: getVal('k-tube-type'),
+      kBalloonMl: getVal('k-balloon-ml'),
+      kSolidMl: getVal('k-solid-ml'),
+      kWaterMl: getVal('k-water-ml'),
+      kProc: getCheckboxes('kProc'),
+      kProcMl: getVal('k-proc-ml'),
+      kCathFr: getVal('k-cath-fr'),
+      kHotFlow: getVal('k-hot-flow'),
+      kWoundInfo: getVal('k-wound-info'),
+      kMedInfo: getVal('k-med-info'),
+      kProcNote: getVal('k-proc-note'),
+
+      kDevice: getCheckboxes('kDevice'),
+      kFamilyGuide: getVal('k-family-guide'),
+      kDeviceNote: getVal('k-device-note'),
+
+      kRiha: getCheckboxes('kRiha'),
+      kRihaNote: getVal('k-riha-note'),
+
+      kLab: getCheckboxes('kLab'),
+      kLabOther: getVal('k-lab-other'),
+      kLabNote: getVal('k-lab-note'),
 
       detailReport: document.getElementById('detail-report').value,
       exitCheck: getCheckboxes('exitCheck'),
@@ -591,6 +693,24 @@
   }
 
   // ヘルパー
+  // 安全なDOM取得・設定ヘルパー
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+  function setVal(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? '';
+  }
+  function getChk(id) {
+    const el = document.getElementById(id);
+    return el ? el.checked : false;
+  }
+  function setChk(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.checked = !!val;
+  }
+
   function getCheckboxes(name) {
     return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
   }
