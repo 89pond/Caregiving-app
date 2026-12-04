@@ -192,6 +192,33 @@
           </div>
         </div>
 
+        <!-- 身体状況（呼吸器系・循環器系） -->
+        <div class="card">
+          <h2 class="card-title">身体状況（呼吸器系・循環器系）</h2>
+          <details class="sub-details">
+            <summary><strong>呼吸器系・循環器系の詳細を入力</strong></summary>
+            <div class="grid-3 mt-sm">
+              <div class="field"><label>呼吸数 (回/分)</label><input type="number" id="body-resp-rate" min="0"></div>
+              <div class="field"><label>呼吸状態</label>
+                <select id="body-resp-state"><option value="">-</option><option value="正常">正常</option><option value="努力呼吸">努力呼吸</option><option value="浅表性">浅表性</option><option value="起座呼吸">起座呼吸</option></select>
+              </div>
+              <div class="field"><label>喘鳴</label>
+                <select id="body-wheeze"><option value="">-</option><option value="なし">なし</option><option value="あり">あり</option></select>
+              </div>
+              <div class="field"><label>咳（有無・性状）</label><input type="text" id="body-cough" maxlength="20" placeholder="例: なし / 乾性"></div>
+              <div class="field"><label>痰（有無・性状）</label><input type="text" id="body-sputum" maxlength="20" placeholder="例: なし / 白色粘稠"></div>
+              <div class="field"><label>呼吸音（右 / 左）</label><input type="text" id="body-breath-sound" placeholder="例: 清 / 清"></div>
+              <div class="field"><label>副雑音（右：上・中・下葉）</label><input type="text" id="body-adventitious-r" placeholder="例: なし"></div>
+              <div class="field"><label>副雑音（左：上・下葉）</label><input type="text" id="body-adventitious-l" placeholder="例: なし"></div>
+              <div class="field"><label>浮腫（有無・部位）</label><input type="text" id="body-edema" maxlength="35" placeholder="例: なし / 両下腿"></div>
+              <div class="field"><label>心雑音</label>
+                <select id="body-heart-murmur"><option value="">-</option><option value="なし">なし</option><option value="あり">あり</option></select>
+              </div>
+            </div>
+            <div class="field mt-sm"><label>身体状況 特記（200文字以内）</label><input type="text" id="body-status-note" maxlength="200"></div>
+          </details>
+        </div>
+
         <!-- 身体介護1 -->
         <div class="card">
           <h2 class="card-title">5. 身体介護1（排泄・食事・服薬・移動・整容）</h2>

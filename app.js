@@ -260,6 +260,18 @@
     document.getElementById('body-weight').value = r.bodyWeight || '';
     document.getElementById('vital-note').value = r.vitalNote || '';
 
+    document.getElementById('body-resp-rate').value = r.bodyRespRate || '';
+    document.getElementById('body-resp-state').value = r.bodyRespState || '';
+    document.getElementById('body-wheeze').value = r.bodyWheeze || '';
+    document.getElementById('body-cough').value = r.bodyCough || '';
+    document.getElementById('body-sputum').value = r.bodySputum || '';
+    document.getElementById('body-breath-sound').value = r.bodyBreathSound || '';
+    document.getElementById('body-adventitious-r').value = r.bodyAdventitiousR || '';
+    document.getElementById('body-adventitious-l').value = r.bodyAdventitiousL || '';
+    document.getElementById('body-edema').value = r.bodyEdema || '';
+    document.getElementById('body-heart-murmur').value = r.bodyHeartMurmur || '';
+    document.getElementById('body-status-note').value = r.bodyStatusNote || '';
+
     setCheckboxes('excretion', r.excretion || []);
     document.getElementById('stool-info').value = r.stoolInfo || '';
     document.getElementById('urine-info').value = r.urineInfo || '';
@@ -371,6 +383,18 @@
       bodyHeight: document.getElementById('body-height').value,
       bodyWeight: document.getElementById('body-weight').value,
       vitalNote: document.getElementById('vital-note').value,
+
+      bodyRespRate: document.getElementById('body-resp-rate').value,
+      bodyRespState: document.getElementById('body-resp-state').value,
+      bodyWheeze: document.getElementById('body-wheeze').value,
+      bodyCough: document.getElementById('body-cough').value,
+      bodySputum: document.getElementById('body-sputum').value,
+      bodyBreathSound: document.getElementById('body-breath-sound').value,
+      bodyAdventitiousR: document.getElementById('body-adventitious-r').value,
+      bodyAdventitiousL: document.getElementById('body-adventitious-l').value,
+      bodyEdema: document.getElementById('body-edema').value,
+      bodyHeartMurmur: document.getElementById('body-heart-murmur').value,
+      bodyStatusNote: document.getElementById('body-status-note').value,
 
       excretion: getCheckboxes('excretion'),
       stoolInfo: document.getElementById('stool-info').value,
