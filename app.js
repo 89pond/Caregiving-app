@@ -1,0 +1,528 @@
+(() => {
+  const STORAGE_RECORDS = 'kaigo_records_v1';
+  const STORAGE_USERS = 'kaigo_users_v1';
+
+  let records = loadJSON(STORAGE_RECORDS, []);
+  let users = loadJSON(STORAGE_USERS, []);
+  let filterAllDates = false;
+
+  // DOM要素
+  const views = {
+    list: document.getElementById('view-list'),
+    form: document.getElementById('view-form'),
+    data: document.getElementById('view-data'),
+  };
+  const navBtns = {
+    list: document.getElementById('btn-nav-list'),
+    new: document.getElementById('btn-nav-new'),
+    data: document.getElementById('btn-nav-data'),
+  };
+
+  const filterDateEl = document.getElementById('filter-date');
+  const searchUserEl = document.getElementById('search-user');
+  const recordListEl = document.getElementById('record-list-container');
+  const userSelectEl = document.getElementById('user-select');
+  const userNameEl = document.getElementById('user-name');
+
+  // 初期化
+  function init() {
+    filterDateEl.value = todayStr();
+    renderUserSelect();
+    renderImportedUsersInfo();
+    renderRecordList();
+    bindEvents();
+  }
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveRecords() {
+    localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records));
+  }
+
+  function saveUsers() {
+    localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return d.toISOString().slice(0, 10);
+  }
+
+  function nowTimeStr() {
+    const d = new Date();
+    return d.toTimeString().slice(0, 5);
+  }
+
+  function switchView(name) {
+    Object.values(views).forEach(v => v.classList.remove('active'));
+    Object.values(navBtns).forEach(b => b.classList.remove('active'));
+    views[name].classList.add('active');
+    if (name === 'list') navBtns.list.classList.add('active');
+    if (name === 'form') navBtns.new.classList.add('active');
+    if (name === 'data') navBtns.data.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function bindEvents() {
+    navBtns.list.addEventListener('click', () => {
+      renderRecordList();
+      switchView('list');
+    });
+    navBtns.new.addEventListener('click', () => {
+      openNewForm();
+    });
+    navBtns.data.addEventListener('click', () => {
+      switchView('data');
+    });
+
+    document.getElementById('btn-back-list').addEventListener('click', () => {
+      renderRecordList();
+      switchView('list');
+    });
+
+    // 日付フィルタ
+    filterDateEl.addEventListener('change', () => {
+      filterAllDates = false;
+      renderRecordList();
+    });
+    document.getElementById('btn-prev-day').addEventListener('click', () => shiftDate(-1));
+    document.getElementById('btn-next-day').addEventListener('click', () => shiftDate(1));
+    document.getElementById('btn-all-dates').addEventListener('click', () => {
+      filterAllDates = !filterAllDates;
+      document.getElementById('btn-all-dates').textContent = filterAllDates ? '日付指定' : '全期間';
+      renderRecordList();
+    });
+    searchUserEl.addEventListener('input', renderRecordList);
+
+    // 利用者プルダウン連動
+    userSelectEl.addEventListener('change', () => {
+      if (userSelectEl.value) userNameEl.value = userSelectEl.value;
+    });
+
+    // 打刻
+    document.getElementById('btn-stamp-in').addEventListener('click', () => {
+      document.getElementById('actual-in-time').value = nowTimeStr();
+    });
+    document.getElementById('btn-stamp-out').addEventListener('click', () => {
+      document.getElementById('actual-out-time').value = nowTimeStr();
+    });
+
+    // おつり自動計算
+    const calcChange = () => {
+      const dep = Number(document.getElementById('shop-deposit').value || 0);
+      const spent = Number(document.getElementById('shop-spent').value || 0);
+      document.getElementById('shop-change').value = dep || spent ? `${dep - spent} 円` : '';
+    };
+    document.getElementById('shop-deposit').addEventListener('input', calcChange);
+    document.getElementById('shop-spent').addEventListener('input', calcChange);
+
+    // 保存・印刷
+    document.getElementById('btn-save-draft').addEventListener('click', () => saveForm('draft'));
+    document.getElementById('btn-save-confirm').addEventListener('click', () => saveForm('confirmed'));
+    document.getElementById('btn-print-record').addEventListener('click', printCurrentForm);
+
+    // CSV出力・インポート・初期化
+    document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+    document.getElementById('btn-import-csv').addEventListener('click', importCSV);
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      if (confirm('保存されているすべての介護記録を削除しますか？この操作は取り消せません。')) {
+        records = [];
+        saveRecords();
+        renderRecordList();
+        alert('すべての記録データを初期化しました。');
+      }
+    });
+  }
+
+  function shiftDate(days) {
+    filterAllDates = false;
+    document.getElementById('btn-all-dates').textContent = '全期間';
+    const d = new Date(filterDateEl.value || todayStr());
+    d.setDate(d.getDate() + days);
+    filterDateEl.value = d.toISOString().slice(0, 10);
+    renderRecordList();
+  }
+
+  function renderUserSelect() {
+    userSelectEl.innerHTML = '<option value="">-- 利用者を選択 --</option>';
+    users.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u.name;
+      opt.textContent = u.memo ? `${u.name} (${u.memo})` : u.name;
+      userSelectEl.appendChild(opt);
+    });
+  }
+
+  function renderImportedUsersInfo() {
+    const el = document.getElementById('imported-users-info');
+    el.textContent = users.length > 0
+      ? `現在 ${users.length} 名の利用者データが登録されています。`
+      : '登録されている利用者データはありません（直接入力は可能です）。';
+  }
+
+  function renderRecordList() {
+    const targetDate = filterDateEl.value;
+    const query = searchUserEl.value.trim().toLowerCase();
+
+    const filtered = records.filter(r => {
+      if (!filterAllDates && targetDate && r.serviceDate !== targetDate) return false;
+      if (query && !r.userName.toLowerCase().includes(query)) return false;
+      return true;
+    }).sort((a, b) => (b.serviceDate + b.startTime).localeCompare(a.serviceDate + a.startTime));
+
+    if (filtered.length === 0) {
+      recordListEl.innerHTML = '<div class="card text-muted">該当する介護記録はありません。「＋ 新規記録」から作成できます。</div>';
+      return;
+    }
+
+    recordListEl.innerHTML = '';
+    filtered.forEach(r => {
+      const card = document.createElement('div');
+      card.className = `record-card ${r.status === 'confirmed' ? 'confirmed' : ''}`;
+      const statusLabel = r.status === 'confirmed' ? '確定済' : '一時保存';
+      card.innerHTML = `
+        <div class="record-card-main">
+          <div class="record-card-title">${escapeHTML(r.userName)} <span class="badge ${r.status === 'confirmed' ? 'badge-confirmed' : 'badge-draft'}">${statusLabel}</span></div>
+          <div class="record-card-meta">
+            ${escapeHTML(r.serviceDate)} ${escapeHTML(r.startTime || '')}〜${escapeHTML(r.endTime || '')}
+            ｜ 担当: ${escapeHTML(r.staffNames || '-')}
+            ｜ 状況: ${escapeHTML(r.conditionStatus || '安定')}
+          </div>
+        </div>
+        <div class="record-card-actions">
+          <button type="button" class="sub-btn btn-del-rec">削除</button>
+        </div>
+      `;
+      card.querySelector('.record-card-main').addEventListener('click', () => openEditForm(r.id));
+      card.querySelector('.btn-del-rec').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (confirm(`${r.userName} 様（${r.serviceDate}）の記録を削除しますか？`)) {
+          records = records.filter(item => item.id !== r.id);
+          saveRecords();
+          renderRecordList();
+        }
+      });
+      recordListEl.appendChild(card);
+    });
+  }
+
+  function openNewForm() {
+    document.getElementById('record-form').reset();
+    document.getElementById('record-id').value = '';
+    document.getElementById('service-date').value = filterDateEl.value || todayStr();
+    updateStatusBadge('draft');
+    switchView('form');
+  }
+
+  function openEditForm(id) {
+    const r = records.find(item => item.id === id);
+    if (!r) return;
+    document.getElementById('record-form').reset();
+    document.getElementById('record-id').value = r.id;
+    userNameEl.value = r.userName || '';
+    document.getElementById('staff-names').value = r.staffNames || '';
+    document.getElementById('service-date').value = r.serviceDate || '';
+    document.getElementById('start-time').value = r.startTime || '';
+    document.getElementById('end-time').value = r.endTime || '';
+    setRadio('billingType', r.billingType || '介護保険');
+    document.getElementById('actual-in-time').value = r.actualInTime || '';
+    document.getElementById('actual-out-time').value = r.actualOutTime || '';
+    document.getElementById('service-code-main').value = r.serviceCodeMain || '';
+    document.getElementById('service-code-add').value = r.serviceCodeAdd || '';
+
+    setCheckboxes('precheck', r.precheck || []);
+    document.getElementById('last-defecation-date').value = r.lastDefecationDate || '';
+    document.getElementById('travel-time').value = r.travelTime || '';
+    document.getElementById('travel-distance').value = r.travelDistance || '';
+    document.getElementById('precheck-note').value = r.precheckNote || '';
+
+    document.getElementById('vital-temp').value = r.vitalTemp || '';
+    document.getElementById('vital-pulse').value = r.vitalPulse || '';
+    document.getElementById('vital-arrhythmia').checked = !!r.vitalArrhythmia;
+    document.getElementById('vital-bp-high').value = r.vitalBpHigh || '';
+    document.getElementById('vital-bp-low').value = r.vitalBpLow || '';
+    document.getElementById('vital-spo2').value = r.vitalSpo2 || '';
+    document.getElementById('vital-re-temp').value = r.vitalReTemp || '';
+    document.getElementById('vital-re-pulse').value = r.vitalRePulse || '';
+    document.getElementById('vital-re-arrhythmia').checked = !!r.vitalReArrhythmia;
+    document.getElementById('vital-re-bp-high').value = r.vitalReBpHigh || '';
+    document.getElementById('vital-re-bp-low').value = r.vitalReBpLow || '';
+    document.getElementById('vital-re-spo2').value = r.vitalReSpo2 || '';
+    document.getElementById('body-height').value = r.bodyHeight || '';
+    document.getElementById('body-weight').value = r.bodyWeight || '';
+    document.getElementById('vital-note').value = r.vitalNote || '';
+
+    setCheckboxes('excretion', r.excretion || []);
+    document.getElementById('stool-info').value = r.stoolInfo || '';
+    document.getElementById('urine-info').value = r.urineInfo || '';
+    document.getElementById('blood-stool').checked = !!r.bloodStool;
+    document.getElementById('blood-urine').checked = !!r.bloodUrine;
+    document.getElementById('excretion-note').value = r.excretionNote || '';
+
+    setCheckboxes('mealType', r.mealType || []);
+    document.getElementById('meal-appetite').value = r.mealAppetite || '';
+    document.getElementById('meal-content').value = r.mealContent || '';
+    document.getElementById('meal-intake').value = r.mealIntake || '';
+    document.getElementById('water-intake').value = r.waterIntake || '';
+    document.getElementById('meal-note').value = r.mealNote || '';
+
+    document.getElementById('med-check').checked = !!r.medCheck;
+    setCheckboxes('mobility', r.mobility || []);
+    setCheckboxes('grooming', r.grooming || []);
+    document.getElementById('care1-note').value = r.care1Note || '';
+
+    setCheckboxes('care2', r.care2 || []);
+    document.getElementById('care2-note').value = r.care2Note || '';
+
+    setCheckboxes('care3', r.care3 || []);
+    document.getElementById('care3-note').value = r.care3Note || '';
+
+    setCheckboxes('life', r.life || []);
+    document.getElementById('shop-deposit').value = r.shopDeposit || '';
+    document.getElementById('shop-spent').value = r.shopSpent || '';
+    document.getElementById('shop-change').value = r.shopChange || '';
+    document.getElementById('life-note').value = r.lifeNote || '';
+
+    document.getElementById('detail-report').value = r.detailReport || '';
+    setCheckboxes('exitCheck', r.exitCheck || []);
+    document.getElementById('family-msg').value = r.familyMsg || '';
+    document.getElementById('handover-msg').value = r.handoverMsg || '';
+    document.getElementById('condition-status').value = r.conditionStatus || '安定';
+    document.getElementById('importance-level').value = r.importanceLevel || '1';
+
+    updateStatusBadge(r.status);
+    switchView('form');
+  }
+
+  function updateStatusBadge(status) {
+    const badge = document.getElementById('form-status-badge');
+    if (status === 'confirmed') {
+      badge.textContent = '確定済';
+      badge.className = 'badge badge-confirmed';
+    } else {
+      badge.textContent = '一時保存 / 編集中';
+      badge.className = 'badge badge-draft';
+    }
+  }
+
+  function collectFormData(status) {
+    return {
+      id: document.getElementById('record-id').value || `rec_${Date.now()}`,
+      status,
+      updatedAt: new Date().toISOString(),
+      userName: userNameEl.value.trim(),
+      staffNames: document.getElementById('staff-names').value.trim(),
+      serviceDate: document.getElementById('service-date').value,
+      startTime: document.getElementById('start-time').value,
+      endTime: document.getElementById('end-time').value,
+      billingType: getRadio('billingType'),
+      actualInTime: document.getElementById('actual-in-time').value,
+      actualOutTime: document.getElementById('actual-out-time').value,
+      serviceCodeMain: document.getElementById('service-code-main').value.trim(),
+      serviceCodeAdd: document.getElementById('service-code-add').value.trim(),
+
+      precheck: getCheckboxes('precheck'),
+      lastDefecationDate: document.getElementById('last-defecation-date').value,
+      travelTime: document.getElementById('travel-time').value,
+      travelDistance: document.getElementById('travel-distance').value,
+      precheckNote: document.getElementById('precheck-note').value,
+
+      vitalTemp: document.getElementById('vital-temp').value,
+      vitalPulse: document.getElementById('vital-pulse').value,
+      vitalArrhythmia: document.getElementById('vital-arrhythmia').checked,
+      vitalBpHigh: document.getElementById('vital-bp-high').value,
+      vitalBpLow: document.getElementById('vital-bp-low').value,
+      vitalSpo2: document.getElementById('vital-spo2').value,
+      vitalReTemp: document.getElementById('vital-re-temp').value,
+      vitalRePulse: document.getElementById('vital-re-pulse').value,
+      vitalReArrhythmia: document.getElementById('vital-re-arrhythmia').checked,
+      vitalReBpHigh: document.getElementById('vital-re-bp-high').value,
+      vitalReBpLow: document.getElementById('vital-re-bp-low').value,
+      vitalReSpo2: document.getElementById('vital-re-spo2').value,
+      bodyHeight: document.getElementById('body-height').value,
+      bodyWeight: document.getElementById('body-weight').value,
+      vitalNote: document.getElementById('vital-note').value,
+
+      excretion: getCheckboxes('excretion'),
+      stoolInfo: document.getElementById('stool-info').value,
+      urineInfo: document.getElementById('urine-info').value,
+      bloodStool: document.getElementById('blood-stool').checked,
+      bloodUrine: document.getElementById('blood-urine').checked,
+      excretionNote: document.getElementById('excretion-note').value,
+
+      mealType: getCheckboxes('mealType'),
+      mealAppetite: document.getElementById('meal-appetite').value,
+      mealContent: document.getElementById('meal-content').value,
+      mealIntake: document.getElementById('meal-intake').value,
+      waterIntake: document.getElementById('water-intake').value,
+      mealNote: document.getElementById('meal-note').value,
+
+      medCheck: document.getElementById('med-check').checked,
+      mobility: getCheckboxes('mobility'),
+      grooming: getCheckboxes('grooming'),
+      care1Note: document.getElementById('care1-note').value,
+
+      care2: getCheckboxes('care2'),
+      care2Note: document.getElementById('care2-note').value,
+
+      care3: getCheckboxes('care3'),
+      care3Note: document.getElementById('care3-note').value,
+
+      life: getCheckboxes('life'),
+      shopDeposit: document.getElementById('shop-deposit').value,
+      shopSpent: document.getElementById('shop-spent').value,
+      shopChange: document.getElementById('shop-change').value,
+      lifeNote: document.getElementById('life-note').value,
+
+      detailReport: document.getElementById('detail-report').value,
+      exitCheck: getCheckboxes('exitCheck'),
+      familyMsg: document.getElementById('family-msg').value,
+      handoverMsg: document.getElementById('handover-msg').value,
+      conditionStatus: document.getElementById('condition-status').value,
+      importanceLevel: document.getElementById('importance-level').value,
+    };
+  }
+
+  function saveForm(status) {
+    if (!userNameEl.value.trim() || !document.getElementById('service-date').value) {
+      alert('利用者名と提供日は必須です。');
+      return;
+    }
+    const data = collectFormData(status);
+    const idx = records.findIndex(r => r.id === data.id);
+    if (idx >= 0) records[idx] = data;
+    else records.push(data);
+
+    document.getElementById('record-id').value = data.id;
+    saveRecords();
+    updateStatusBadge(status);
+    alert(status === 'confirmed' ? '記録を確定保存しました。' : '一時保存しました。');
+  }
+
+  function printCurrentForm() {
+    const r = collectFormData('confirmed');
+    const html = `
+      <div class="print-sheet">
+        <div class="print-header">
+          <div><strong>介護サービス実施記録紙</strong></div>
+          <div>提供日: ${escapeHTML(r.serviceDate)} (${escapeHTML(r.startTime)}〜${escapeHTML(r.endTime)})</div>
+        </div>
+        <table class="print-table">
+          <tr><th>利用者名</th><td>${escapeHTML(r.userName)} 様</td><th>担当職員</th><td>${escapeHTML(r.staffNames)}</td></tr>
+          <tr><th>算定区分</th><td>${escapeHTML(r.billingType)}</td><th>入退室打刻</th><td>入室 ${escapeHTML(r.actualInTime || '-')} / 退室 ${escapeHTML(r.actualOutTime || '-')}</td></tr>
+          <tr><th>算定項目</th><td colspan="3">基本: ${escapeHTML(r.serviceCodeMain)} ／ 加算: ${escapeHTML(r.serviceCodeAdd)}</td></tr>
+          <tr><th>バイタル</th><td colspan="3">体温:${escapeHTML(r.vitalTemp)}℃ 脈拍:${escapeHTML(r.vitalPulse)} 血圧:${escapeHTML(r.vitalBpHigh)}/${escapeHTML(r.vitalBpLow)} SpO2:${escapeHTML(r.vitalSpo2)}%</td></tr>
+          <tr><th>事前チェック</th><td colspan="3">${escapeHTML(r.precheck.join('、'))} ${escapeHTML(r.precheckNote)}</td></tr>
+          <tr><th>身体介護1</th><td colspan="3">排泄:[${escapeHTML(r.excretion.join(','))}] 食事:[${escapeHTML(r.mealType.join(','))} 摂取:${escapeHTML(r.mealIntake)} 水分:${escapeHTML(r.waterIntake)}ml] 移動/整容:[${escapeHTML(r.mobility.concat(r.grooming).join(','))}]</td></tr>
+          <tr><th>身体介護2・3</th><td colspan="3">${escapeHTML(r.care2.concat(r.care3).join('、'))}</td></tr>
+          <tr><th>生活援助</th><td colspan="3">${escapeHTML(r.life.join('、'))} ${r.shopChange ? `(預り:${r.shopDeposit}円 買物:${r.shopSpent}円 おつり:${r.shopChange})` : ''}</td></tr>
+          <tr><th>詳細報告</th><td colspan="3">${escapeHTML(r.detailReport)}</td></tr>
+          <tr><th>ご家族への連絡</th><td colspan="3">${escapeHTML(r.familyMsg)}</td></tr>
+          <tr><th>申送り・状況</th><td colspan="3">[${escapeHTML(r.conditionStatus)}] ${escapeHTML(r.handoverMsg)}</td></tr>
+          <tr><th>退出確認</th><td colspan="3">${escapeHTML(r.exitCheck.join('、'))}</td></tr>
+        </table>
+        <div style="text-align:right; margin-top:20px;">確認印・サイン：＿＿＿＿＿＿＿＿＿＿＿＿＿＿</div>
+      </div>
+    `;
+    document.getElementById('print-content').innerHTML = html;
+    window.print();
+  }
+
+  function exportCSV() {
+    if (records.length === 0) {
+      alert('出力する記録がありません。');
+      return;
+    }
+    const headers = [
+      'ID', '状態', '提供日', '開始時刻', '終了時刻', '入室打刻', '退室打刻',
+      '利用者名', '訪問職員', '算定区分', '基本項目', '加算項目',
+      '体温', '脈拍', '血圧最高', '血圧最低', 'SpO2',
+      '事前チェック', '排泄介助', '食事介助', '水分摂取ml', '移動・整容',
+      '身体介護2', '身体介護3', '生活援助', '詳細報告', 'ご家族への連絡', '申送り事項', '状況', '重要度', '退出確認'
+    ];
+    const rows = records.map(r => [
+      r.id, r.status, r.serviceDate, r.startTime, r.endTime, r.actualInTime, r.actualOutTime,
+      r.userName, r.staffNames, r.billingType, r.serviceCodeMain, r.serviceCodeAdd,
+      r.vitalTemp, r.vitalPulse, r.vitalBpHigh, r.vitalBpLow, r.vitalSpo2,
+      (r.precheck || []).join('/'), (r.excretion || []).join('/'), (r.mealType || []).join('/'), r.waterIntake,
+      (r.mobility || []).concat(r.grooming || []).join('/'),
+      (r.care2 || []).join('/'), (r.care3 || []).join('/'), (r.life || []).join('/'),
+      r.detailReport, r.familyMsg, r.handoverMsg, r.conditionStatus, r.importanceLevel, (r.exitCheck || []).join('/')
+    ]);
+
+    const csvContent = '\uFEFF' + [headers, ...rows]
+      .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+      .join('\r\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kaigo_records_${todayStr()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importCSV() {
+    const fileInput = document.getElementById('csv-import-file');
+    const file = fileInput.files[0];
+    if (!file) {
+      alert('CSVファイルを選択してください。');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+      const imported = [];
+      lines.forEach((line, index) => {
+        const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+        if (index === 0 && (cols[0] === '利用者名' || cols[0].toLowerCase() === 'name')) return;
+        if (cols[0]) imported.push({ name: cols[0], memo: cols[1] || '' });
+      });
+      if (imported.length === 0) {
+        alert('取り込めるデータが見つかりませんでした。');
+        return;
+      }
+      users = imported;
+      saveUsers();
+      renderUserSelect();
+      renderImportedUsersInfo();
+      alert(`${imported.length} 名の利用者データを取り込みました。`);
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  // ヘルパー
+  function getCheckboxes(name) {
+    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
+  }
+  function setCheckboxes(name, values) {
+    document.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+      el.checked = values.includes(el.value);
+    });
+  }
+  function getRadio(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  }
+  function setRadio(name, value) {
+    document.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+      el.checked = el.value === value;
+    });
+  }
+  function escapeHTML(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+
+  init();
+})();

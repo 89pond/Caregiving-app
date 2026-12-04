@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>臨時 介護記録アプリ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="header-left">
+      <span class="app-logo">📋 介護記録（臨時版）</span>
+    </div>
+    <div class="header-right">
+      <button type="button" id="btn-nav-list" class="nav-btn active">記録一覧</button>
+      <button type="button" id="btn-nav-new" class="nav-btn">＋ 新規記録</button>
+      <button type="button" id="btn-nav-data" class="nav-btn">CSV・設定</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- 1. 記録一覧ビュー -->
+    <section id="view-list" class="view active no-print">
+      <div class="toolbar">
+        <div class="date-nav">
+          <button type="button" id="btn-prev-day" class="icon-btn">◀</button>
+          <input type="date" id="filter-date" class="date-input">
+          <button type="button" id="btn-next-day" class="icon-btn">▶</button>
+          <button type="button" id="btn-all-dates" class="sub-btn">全期間</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="search-user" placeholder="利用者名で検索...">
+        </div>
+      </div>
+
+      <div id="record-list-container" class="record-list">
+        <!-- JSで動的に描画 -->
+      </div>
+    </section>
+
+    <!-- 2. 記録入力ビュー -->
+    <section id="view-form" class="view no-print">
+      <form id="record-form">
+        <input type="hidden" id="record-id">
+
+        <div class="form-sticky-bar">
+          <div class="form-title-area">
+            <button type="button" id="btn-back-list" class="sub-btn">← 一覧へ</button>
+            <span id="form-status-badge" class="badge badge-draft">編集中</span>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="btn-save-draft" class="btn btn-secondary">一時保存</button>
+            <button type="button" id="btn-save-confirm" class="btn btn-primary">確定保存</button>
+            <button type="button" id="btn-print-record" class="btn btn-accent">印刷</button>
+          </div>
+        </div>
+
+        <!-- 基本情報・入退室 -->
+        <div class="card">
+          <h2 class="card-title">1. 訪問予定・入退室</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label>利用者名 <span class="req">*</span></label>
+              <div class="input-with-select">
+                <select id="user-select" class="select-input">
+                  <option value="">-- 利用者を選択 --</option>
+                </select>
+                <input type="text" id="user-name" placeholder="直接入力も可" required>
+              </div>
+            </div>
+            <div class="field">
+              <label>訪問職員（最大3名）</label>
+              <input type="text" id="staff-names" placeholder="例: 山田 花子">
+            </div>
+            <div class="field">
+              <label>提供日 <span class="req">*</span></label>
+              <input type="date" id="service-date" required>
+            </div>
+            <div class="field">
+              <label>提供時間</label>
+              <div class="time-range">
+                <input type="time" id="start-time"> 〜 <input type="time" id="end-time">
+              </div>
+            </div>
+            <div class="field">
+              <label>算定区分</label>
+              <div class="radio-group">
+                <label><input type="radio" name="billingType" value="介護保険" checked> 介護保険</label>
+                <label><input type="radio" name="billingType" value="医療保険"> 医療保険</label>
+                <label><input type="radio" name="billingType" value="障害福祉"> 障害福祉</label>
+                <label><input type="radio" name="billingType" value="自費"> 自費</label>
+              </div>
+            </div>
+            <div class="field">
+              <label>入室・退室打刻</label>
+              <div class="stamp-group">
+                <button type="button" id="btn-stamp-in" class="stamp-btn">入室打刻</button>
+                <input type="time" id="actual-in-time">
+                <button type="button" id="btn-stamp-out" class="stamp-btn">退室打刻</button>
+                <input type="time" id="actual-out-time">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 算定項目 -->
+        <div class="card">
+          <h2 class="card-title">2. 算定項目</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label>基本項目（サービスコード / 名称）</label>
+              <input type="text" id="service-code-main" placeholder="例: 111111 身体介護1">
+            </div>
+            <div class="field">
+              <label>加算項目</label>
+              <input type="text" id="service-code-add" placeholder="例: 114001 訪問介護初回加算">
+            </div>
+          </div>
+        </div>
+
+        <!-- 事前チェック -->
+        <div class="card">
+          <h2 class="card-title">3. 事前チェック</h2>
+          <div class="checkbox-grid" id="precheck-items">
+            <label><input type="checkbox" name="precheck" value="体調"> 体調</label>
+            <label><input type="checkbox" name="precheck" value="顔色"> 顔色</label>
+            <label><input type="checkbox" name="precheck" value="発汗"> 発汗</label>
+            <label><input type="checkbox" name="precheck" value="体温等"> 体温等</label>
+            <label><input type="checkbox" name="precheck" value="健康チェック"> 健康チェック</label>
+            <label><input type="checkbox" name="precheck" value="環境整備"> 環境整備</label>
+            <label><input type="checkbox" name="precheck" value="相談援助"> 相談援助</label>
+            <label><input type="checkbox" name="precheck" value="記録等"> 記録等</label>
+            <label><input type="checkbox" name="precheck" value="皮膚などの観察・記録"> 皮膚などの観察・記録</label>
+            <label><input type="checkbox" name="precheck" value="服薬確認"> 服薬確認</label>
+          </div>
+          <div class="grid-3 mt-sm">
+            <div class="field">
+              <label>最終排便日</label>
+              <input type="date" id="last-defecation-date">
+            </div>
+            <div class="field">
+              <label>移動時間（分）</label>
+              <input type="number" id="travel-time" min="0" placeholder="例: 15">
+            </div>
+            <div class="field">
+              <label>移動距離（km）</label>
+              <input type="number" id="travel-distance" min="0" step="0.1" placeholder="例: 2.5">
+            </div>
+          </div>
+          <div class="field mt-sm">
+            <label>事前チェック 特記（200文字以内）</label>
+            <textarea id="precheck-note" maxlength="200" rows="2"></textarea>
+          </div>
+        </div>
+
+        <!-- バイタルサイン・身体測定 -->
+        <div class="card">
+          <h2 class="card-title">4. バイタルサイン・身体測定</h2>
+          <div class="vital-grid">
+            <div class="field"><label>体温 (℃)</label><input type="number" id="vital-temp" step="0.1" placeholder="36.5"></div>
+            <div class="field"><label>脈拍 (回/分)</label><input type="number" id="vital-pulse" placeholder="72"></div>
+            <div class="field checkbox-inline"><label><input type="checkbox" id="vital-arrhythmia"> 不整脈</label></div>
+            <div class="field"><label>血圧 最高</label><input type="number" id="vital-bp-high" placeholder="120"></div>
+            <div class="field"><label>血圧 最低</label><input type="number" id="vital-bp-low" placeholder="80"></div>
+            <div class="field"><label>SpO2 (%)</label><input type="number" id="vital-spo2" placeholder="98"></div>
+          </div>
+          <details class="mt-sm">
+            <summary>再検・身体測定（身長/体重）を入力</summary>
+            <div class="vital-grid mt-sm">
+              <div class="field"><label>再検 体温</label><input type="number" id="vital-re-temp" step="0.1"></div>
+              <div class="field"><label>再検 脈拍</label><input type="number" id="vital-re-pulse"></div>
+              <div class="field checkbox-inline"><label><input type="checkbox" id="vital-re-arrhythmia"> 再検 不整</label></div>
+              <div class="field"><label>再検 最高</label><input type="number" id="vital-re-bp-high"></div>
+              <div class="field"><label>再検 最低</label><input type="number" id="vital-re-bp-low"></div>
+              <div class="field"><label>再検 SpO2</label><input type="number" id="vital-re-spo2"></div>
+              <div class="field"><label>身長 (cm)</label><input type="number" id="body-height" step="0.1"></div>
+              <div class="field"><label>体重 (kg)</label><input type="number" id="body-weight" step="0.1"></div>
+            </div>
+          </details>
+          <div class="field mt-sm">
+            <label>バイタル 特記</label>
+            <textarea id="vital-note" maxlength="200" rows="2"></textarea>
+          </div>
+        </div>
+
+        <!-- 身体介護1 -->
+        <div class="card">
+          <h2 class="card-title">5. 身体介護1（排泄・食事・服薬・移動・整容）</h2>
+          
+          <div class="sub-section">
+            <h3>排泄の介助</h3>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="excretion" value="トイレ介助"> トイレ介助</label>
+              <label><input type="checkbox" name="excretion" value="Pトイレ介助"> Pトイレ介助</label>
+              <label><input type="checkbox" name="excretion" value="尿器介助"> 尿器介助</label>
+              <label><input type="checkbox" name="excretion" value="尿器洗浄"> 尿器洗浄</label>
+              <label><input type="checkbox" name="excretion" value="パッド交換"> パッド交換</label>
+              <label><input type="checkbox" name="excretion" value="おむつ交換"> おむつ交換</label>
+              <label><input type="checkbox" name="excretion" value="陰部洗浄"> 陰部洗浄</label>
+              <label><input type="checkbox" name="excretion" value="臀部洗浄"> 臀部洗浄</label>
+              <label><input type="checkbox" name="excretion" value="陰部清拭"> 陰部清拭</label>
+            </div>
+            <div class="grid-3 mt-sm">
+              <div class="field"><label>排便量・性状</label><input type="text" id="stool-info" placeholder="例: 普通便 適量"></div>
+              <div class="field"><label>排尿量</label><input type="text" id="urine-info" placeholder="例: 適量"></div>
+              <div class="field checkbox-inline">
+                <label><input type="checkbox" id="blood-stool"> 血便</label>
+                <label><input type="checkbox" id="blood-urine"> 血尿</label>
+              </div>
+            </div>
+            <div class="field mt-sm"><label>排泄 特記</label><input type="text" id="excretion-note" maxlength="200"></div>
+          </div>
+
+          <div class="sub-section">
+            <h3>食事の介助</h3>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="mealType" value="常食"> 常食</label>
+              <label><input type="checkbox" name="mealType" value="透析食"> 透析食</label>
+              <label><input type="checkbox" name="mealType" value="粥"> 粥</label>
+              <label><input type="checkbox" name="mealType" value="きざみ食"> きざみ食</label>
+              <label><input type="checkbox" name="mealType" value="つぶし食"> つぶし食</label>
+              <label><input type="checkbox" name="mealType" value="ミキサー食"> ミキサー食</label>
+            </div>
+            <div class="grid-4 mt-sm">
+              <div class="field"><label>食欲</label>
+                <select id="meal-appetite"><option value="">-</option><option value="あり">あり</option><option value="普通">普通</option><option value="なし">なし</option></select>
+              </div>
+              <div class="field"><label>食べたもの</label><input type="text" id="meal-content" maxlength="40"></div>
+              <div class="field"><label>食事摂取量</label>
+                <select id="meal-intake"><option value="">-</option><option value="完">完</option><option value="8割">8割</option><option value="5割">5割</option><option value="3割">3割</option><option value="不可">不可</option></select>
+              </div>
+              <div class="field"><label>水分摂取量 (ml)</label><input type="number" id="water-intake" min="0" placeholder="200"></div>
+            </div>
+            <div class="field mt-sm"><label>食事 特記</label><input type="text" id="meal-note" maxlength="200"></div>
+          </div>
+
+          <div class="sub-section">
+            <h3>服薬・移動・身体整容</h3>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" id="med-check"> 服薬確認（見守り）</label>
+              <label><input type="checkbox" name="mobility" value="姿勢保持"> 姿勢保持</label>
+              <label><input type="checkbox" name="mobility" value="移乗介助"> 移乗介助</label>
+              <label><input type="checkbox" name="mobility" value="移動介助"> 移動介助</label>
+              <label><input type="checkbox" name="grooming" value="洗髪"> 洗髪</label>
+              <label><input type="checkbox" name="grooming" value="洗顔"> 洗顔</label>
+              <label><input type="checkbox" name="grooming" value="耳掃除"> 耳掃除</label>
+              <label><input type="checkbox" name="grooming" value="整容"> 整容</label>
+              <label><input type="checkbox" name="grooming" value="整髪"> 整髪</label>
+              <label><input type="checkbox" name="grooming" value="髭剃り"> 髭剃り</label>
+              <label><input type="checkbox" name="grooming" value="爪切り(手)"> 爪切り(手)</label>
+              <label><input type="checkbox" name="grooming" value="爪切り(足)"> 爪切り(足)</label>
+              <label><input type="checkbox" name="grooming" value="口腔ケア"> 口腔ケア</label>
+            </div>
+            <div class="field mt-sm"><label>薬品使用・移動・整容 特記</label><input type="text" id="care1-note" maxlength="200"></div>
+          </div>
+        </div>
+
+        <!-- 身体介護2 -->
+        <div class="card">
+          <h2 class="card-title">6. 身体介護2（着替え・入浴・体位変換・起床就寝・自立支援）</h2>
+          <div class="checkbox-grid">
+            <label><input type="checkbox" name="care2" value="更衣介助"> 更衣介助</label>
+            <label><input type="checkbox" name="care2" value="入浴介助"> 入浴介助</label>
+            <label><input type="checkbox" name="care2" value="手浴"> 手浴</label>
+            <label><input type="checkbox" name="care2" value="足浴"> 足浴</label>
+            <label><input type="checkbox" name="care2" value="体位変換"> 体位変換</label>
+            <label><input type="checkbox" name="care2" value="起床介助"> 起床介助</label>
+            <label><input type="checkbox" name="care2" value="就寝介助"> 就寝介助</label>
+            <label><input type="checkbox" name="care2" value="ともに行う調理"> ともに行う調理</label>
+            <label><input type="checkbox" name="care2" value="ともに行う家事"> ともに行う家事</label>
+            <label><input type="checkbox" name="care2" value="ともに行う買物"> ともに行う買物</label>
+            <label><input type="checkbox" name="care2" value="自立への声かけと安全の見守り"> 自立への声かけ・見守り</label>
+          </div>
+          <div class="field mt-sm"><label>身体介護2 特記</label><input type="text" id="care2-note" maxlength="200"></div>
+        </div>
+
+        <!-- 身体介護3 -->
+        <div class="card">
+          <h2 class="card-title">7. 身体介護3（清拭・処置・リハビリ・外出）</h2>
+          <div class="checkbox-grid">
+            <label><input type="checkbox" name="care3" value="清拭"> 清拭</label>
+            <label><input type="checkbox" name="care3" value="経管栄養"> 経管栄養</label>
+            <label><input type="checkbox" name="care3" value="吸引(経鼻)"> 吸引(経鼻)</label>
+            <label><input type="checkbox" name="care3" value="吸引(口腔)"> 吸引(口腔)</label>
+            <label><input type="checkbox" name="care3" value="吸引(カニューレ内)"> 吸引(カニューレ内)</label>
+            <label><input type="checkbox" name="care3" value="リハビリテーション"> リハビリテーション</label>
+            <label><input type="checkbox" name="care3" value="外出準備"> 外出準備</label>
+            <label><input type="checkbox" name="care3" value="通院介助"> 通院介助</label>
+            <label><input type="checkbox" name="care3" value="外出介助"> 外出介助</label>
+          </div>
+          <div class="field mt-sm"><label>身体介護3 特記（清拭部位・処置内容など）</label><input type="text" id="care3-note" maxlength="200"></div>
+        </div>
+
+        <!-- 生活援助 -->
+        <div class="card">
+          <h2 class="card-title">8. 生活援助</h2>
+          <div class="checkbox-grid">
+            <label><input type="checkbox" name="life" value="清掃(居室・寝室等)"> 清掃</label>
+            <label><input type="checkbox" name="life" value="ゴミ出し"> ゴミ出し</label>
+            <label><input type="checkbox" name="life" value="洗濯・乾燥"> 洗濯・乾燥</label>
+            <label><input type="checkbox" name="life" value="取入れ収納"> 取入れ収納</label>
+            <label><input type="checkbox" name="life" value="シーツ交換・ベッドメイク"> シーツ交換・ベッドメイク</label>
+            <label><input type="checkbox" name="life" value="衣類の整理"> 衣類の整理</label>
+            <label><input type="checkbox" name="life" value="一般的な調理"> 一般的な調理</label>
+            <label><input type="checkbox" name="life" value="配下膳・食器洗浄"> 配下膳・食器洗浄</label>
+            <label><input type="checkbox" name="life" value="日常品等の買い物"> 日常品等の買い物</label>
+            <label><input type="checkbox" name="life" value="薬の受取り"> 薬の受取り</label>
+          </div>
+          <div class="grid-3 mt-sm">
+            <div class="field"><label>買物 預り金 (円)</label><input type="number" id="shop-deposit" min="0"></div>
+            <div class="field"><label>買物 金額 (円)</label><input type="number" id="shop-spent" min="0"></div>
+            <div class="field"><label>おつり (自動計算)</label><input type="text" id="shop-change" readonly></div>
+          </div>
+          <div class="field mt-sm"><label>生活援助 特記</label><input type="text" id="life-note" maxlength="200"></div>
+        </div>
+
+        <!-- 詳細報告・退出確認・申送り -->
+        <div class="card">
+          <h2 class="card-title">9. 詳細報告・退出確認・申送り</h2>
+          <div class="field">
+            <label>詳細報告（備考・2000文字以内）</label>
+            <textarea id="detail-report" maxlength="2000" rows="3"></textarea>
+          </div>
+          <div class="field mt-sm">
+            <label>退出確認</label>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="exitCheck" value="火元"> 火元</label>
+              <label><input type="checkbox" name="exitCheck" value="水道"> 水道</label>
+              <label><input type="checkbox" name="exitCheck" value="電気"> 電気</label>
+              <label><input type="checkbox" name="exitCheck" value="戸締り"> 戸締り</label>
+            </div>
+          </div>
+          <div class="grid-2 mt-sm">
+            <div class="field">
+              <label>ご家族への連絡事項（500文字以内）</label>
+              <textarea id="family-msg" maxlength="500" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label>申送り事項（500文字以内）</label>
+              <textarea id="handover-msg" maxlength="500" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="grid-2 mt-sm">
+            <div class="field">
+              <label>状況</label>
+              <select id="condition-status">
+                <option value="安定">安定</option>
+                <option value="変化あり">変化あり</option>
+                <option value="異常あり">異常あり</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>重要度（★1〜5）</label>
+              <select id="importance-level">
+                <option value="1">★☆☆☆☆ (1)</option>
+                <option value="2">★★☆☆☆ (2)</option>
+                <option value="3">★★★☆☆ (3)</option>
+                <option value="4">★★★★☆ (4)</option>
+                <option value="5">★★★★★ (5)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. CSV・設定ビュー -->
+    <section id="view-data" class="view no-print">
+      <div class="card">
+        <h2 class="card-title">CSV出力（記録データのダウンロード）</h2>
+        <p class="desc">保存されているすべての介護記録をCSVファイル（UTF-8 BOM付き・Excel対応）として出力します。</p>
+        <div class="action-row">
+          <button type="button" id="btn-export-csv" class="btn btn-primary">介護記録をCSV出力</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">既存CSVデータのインポート（利用者マスタ等）</h2>
+        <p class="desc">準備中の既存CSV（1列目: 利用者名、2列目: 住所やメモ等）を読み込み、記録入力時のプルダウンに登録します。</p>
+        <div class="action-row">
+          <input type="file" id="csv-import-file" accept=".csv">
+          <button type="button" id="btn-import-csv" class="btn btn-secondary">CSVを取り込む</button>
+        </div>
+        <div id="imported-users-info" class="mt-sm text-muted"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">データ管理（ローカル保存）</h2>
+        <p class="desc">データはブラウザ内（localStorage）に自動保存されており、リロードしても消えません。</p>
+        <div class="action-row">
+          <button type="button" id="btn-clear-all" class="btn btn-danger">全記録データを初期化</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 印刷用レイアウト（通常時は非表示、印刷時のみ表示） -->
+    <section id="print-area" class="print-only">
+      <div id="print-content"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
