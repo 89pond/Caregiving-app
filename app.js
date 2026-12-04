@@ -1,9 +1,32 @@
 (() => {
   const STORAGE_RECORDS = 'kaigo_records_v1';
   const STORAGE_USERS = 'kaigo_users_v1';
+  const STORAGE_MASTERS = 'kaigo_masters_v1';
+
+  const MASTER_DEFS = {
+    recordType: { label: '記録紙タイプ', ids: ['record-type'], defaults: ['介護記録紙', '看護記録紙', 'リハ記録紙', '精神記録紙'] },
+    respState: { label: '呼吸状態', ids: ['body-resp-state'], defaults: ['浅い', '平静', '促拍'] },
+    wheeze: { label: '喘鳴', ids: ['body-wheeze'], defaults: ['有', '無'] },
+    coughType: { label: '咳（種類）', ids: ['body-cough-type'], defaults: ['乾性', '湿性'] },
+    sputumType: { label: '痰（有無）', ids: ['body-sputum-type'], defaults: ['有', '無'] },
+    breathSound: { label: '呼吸音（右・左）', ids: ['body-breath-r', 'body-breath-l'], defaults: ['有', '無'] },
+    advType: { label: '副雑音（種類）', ids: ['adv-r-upper-type', 'adv-r-middle-type', 'adv-r-lower-type', 'adv-l-upper-type', 'adv-l-lower-type'], defaults: ['なし', '水泡音', '捻髪音', 'いびき音', '笛音'] },
+    advPhase: { label: '副雑音（呼吸位相）', ids: ['adv-r-upper-phase', 'adv-r-middle-phase', 'adv-r-lower-phase', 'adv-l-upper-phase', 'adv-l-lower-phase'], defaults: ['吸気', '呼気', '吸気・呼気'] },
+    heartMurmur: { label: '心雑音', ids: ['body-heart-murmur'], defaults: ['なし', 'あり'] },
+    stoolVol: { label: '排便量', ids: ['k-stool-vol'], defaults: ['小', '中', '多'] },
+    stoolProp: { label: '便性状', ids: ['k-stool-prop'], defaults: ['下痢', '軟便', '普通便', '硬便'] },
+    bowelSound: { label: '腸蠕動', ids: ['k-bowel-sound'], defaults: ['弱い', '良', '亢進'] },
+    urineVol: { label: '排尿量', ids: ['k-urine-vol'], defaults: ['小', '中', '多'] },
+    bathCare: { label: '入浴介助', ids: ['k-bath-care'], defaults: ['有', '無'] },
+    bathMethod: { label: '入浴方法', ids: ['k-bath-method'], defaults: ['入浴', 'シャワー浴'] },
+    dressing: { label: '更衣介助', ids: ['k-dressing'], defaults: ['一部介助', '全介助'] },
+    tubeType: { label: '経管栄養 種類', ids: ['k-tube-type'], defaults: ['胃ろう', '経鼻', '腸ろう'] },
+    conditionStatus: { label: '状況', ids: ['condition-status'], defaults: ['安定', '変化あり', '異常あり'] },
+  };
 
   let records = loadJSON(STORAGE_RECORDS, []);
   let users = loadJSON(STORAGE_USERS, []);
+  let masters = loadJSON(STORAGE_MASTERS, {});
   let filterAllDates = false;
 
   // DOM要素
@@ -27,10 +50,76 @@
   // 初期化
   function init() {
     filterDateEl.value = todayStr();
+    initMasters();
+    renderAllMasterSelects();
+    renderMasterManager();
     renderUserSelect();
     renderImportedUsersInfo();
     renderRecordList();
     bindEvents();
+  }
+
+  function initMasters() {
+    let changed = false;
+    Object.keys(MASTER_DEFS).forEach(key => {
+      if (!Array.isArray(masters[key])) {
+        masters[key] = [...MASTER_DEFS[key].defaults];
+        changed = true;
+      }
+    });
+    if (changed) saveMasters();
+  }
+
+  function saveMasters() {
+    localStorage.setItem(STORAGE_MASTERS, JSON.stringify(masters));
+  }
+
+  function renderAllMasterSelects() {
+    Object.keys(MASTER_DEFS).forEach(key => {
+      const items = masters[key] || [];
+      MASTER_DEFS[key].ids.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const current = sel.value;
+        const placeholder = key === 'recordType' || key === 'conditionStatus' ? '' : '-';
+        sel.innerHTML = placeholder ? `<option value="">${placeholder}</option>` : '';
+        items.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item;
+          opt.textContent = item;
+          sel.appendChild(opt);
+        });
+        if (current && items.includes(current)) sel.value = current;
+      });
+    });
+  }
+
+  function renderMasterManager() {
+    const keySel = document.getElementById('master-key-select');
+    if (!keySel) return;
+    if (keySel.options.length === 0) {
+      Object.keys(MASTER_DEFS).forEach(key => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = MASTER_DEFS[key].label;
+        keySel.appendChild(opt);
+      });
+    }
+    const currentKey = keySel.value || 'respState';
+    const listEl = document.getElementById('master-items-list');
+    listEl.innerHTML = '';
+    (masters[currentKey] || []).forEach((item, idx) => {
+      const tag = document.createElement('div');
+      tag.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f9fafb;border:1px solid #dce1e5;border-radius:6px;';
+      tag.innerHTML = `<span>${escapeHTML(item)}</span><button type="button" class="sub-btn" style="padding:2px 8px;color:#c62828;">削除</button>`;
+      tag.querySelector('button').addEventListener('click', () => {
+        masters[currentKey].splice(idx, 1);
+        saveMasters();
+        renderAllMasterSelects();
+        renderMasterManager();
+      });
+      listEl.appendChild(tag);
+    });
   }
 
   function loadJSON(key, fallback) {
@@ -135,6 +224,31 @@
     // CSV出力・インポート・初期化
     document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
     document.getElementById('btn-import-csv').addEventListener('click', importCSV);
+
+    // マスタ管理
+    document.getElementById('master-key-select')?.addEventListener('change', renderMasterManager);
+    document.getElementById('btn-master-add')?.addEventListener('click', () => {
+      const key = document.getElementById('master-key-select').value;
+      const input = document.getElementById('master-new-item');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!masters[key].includes(val)) {
+        masters[key].push(val);
+        saveMasters();
+        renderAllMasterSelects();
+        renderMasterManager();
+      }
+      input.value = '';
+    });
+    document.getElementById('btn-master-reset')?.addEventListener('click', () => {
+      const key = document.getElementById('master-key-select').value;
+      if (confirm(`「${MASTER_DEFS[key].label}」の選択肢を初期値に戻しますか？`)) {
+        masters[key] = [...MASTER_DEFS[key].defaults];
+        saveMasters();
+        renderAllMasterSelects();
+        renderMasterManager();
+      }
+    });
     document.getElementById('btn-clear-all').addEventListener('click', () => {
       if (confirm('保存されているすべての介護記録を削除しますか？この操作は取り消せません。')) {
         records = [];

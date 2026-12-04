@@ -529,6 +529,28 @@
       </div>
 
       <div class="card">
+        <h2 class="card-title">プルダウン項目のマスタ管理</h2>
+        <p class="desc">各プルダウンの選択肢を追加・削除できます（変更はローカルに保存されます）。</p>
+        <div class="grid-2">
+          <div class="field">
+            <label>編集する項目を選択</label>
+            <select id="master-key-select"></select>
+          </div>
+          <div class="field">
+            <label>新しい選択肢を追加</label>
+            <div class="time-range">
+              <input type="text" id="master-new-item" placeholder="選択肢名を入力">
+              <button type="button" id="btn-master-add" class="btn btn-primary">追加</button>
+            </div>
+          </div>
+        </div>
+        <div id="master-items-list" class="checkbox-grid mt-sm"></div>
+        <div class="action-row mt-sm">
+          <button type="button" id="btn-master-reset" class="sub-btn">選択中の項目を初期値に戻す</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h2 class="card-title">データ管理（ローカル保存）</h2>
         <p class="desc">データはブラウザ内（localStorage）に自動保存されており、リロードしても消えません。</p>
         <div class="action-row">
