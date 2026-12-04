@@ -266,8 +266,16 @@
     document.getElementById('body-cough').value = r.bodyCough || '';
     document.getElementById('body-sputum').value = r.bodySputum || '';
     document.getElementById('body-breath-sound').value = r.bodyBreathSound || '';
-    document.getElementById('body-adventitious-r').value = r.bodyAdventitiousR || '';
-    document.getElementById('body-adventitious-l').value = r.bodyAdventitiousL || '';
+    document.getElementById('adv-r-upper-type').value = r.advRUpperType || '';
+    document.getElementById('adv-r-upper-phase').value = r.advRUpperPhase || '';
+    document.getElementById('adv-r-middle-type').value = r.advRMiddleType || '';
+    document.getElementById('adv-r-middle-phase').value = r.advRMiddlePhase || '';
+    document.getElementById('adv-r-lower-type').value = r.advRLowerType || '';
+    document.getElementById('adv-r-lower-phase').value = r.advRLowerPhase || '';
+    document.getElementById('adv-l-upper-type').value = r.advLUpperType || '';
+    document.getElementById('adv-l-upper-phase').value = r.advLUpperPhase || '';
+    document.getElementById('adv-l-lower-type').value = r.advLLowerType || '';
+    document.getElementById('adv-l-lower-phase').value = r.advLLowerPhase || '';
     document.getElementById('body-edema').value = r.bodyEdema || '';
     document.getElementById('body-heart-murmur').value = r.bodyHeartMurmur || '';
     document.getElementById('body-status-note').value = r.bodyStatusNote || '';
@@ -390,8 +398,16 @@
       bodyCough: document.getElementById('body-cough').value,
       bodySputum: document.getElementById('body-sputum').value,
       bodyBreathSound: document.getElementById('body-breath-sound').value,
-      bodyAdventitiousR: document.getElementById('body-adventitious-r').value,
-      bodyAdventitiousL: document.getElementById('body-adventitious-l').value,
+      advRUpperType: document.getElementById('adv-r-upper-type').value,
+      advRUpperPhase: document.getElementById('adv-r-upper-phase').value,
+      advRMiddleType: document.getElementById('adv-r-middle-type').value,
+      advRMiddlePhase: document.getElementById('adv-r-middle-phase').value,
+      advRLowerType: document.getElementById('adv-r-lower-type').value,
+      advRLowerPhase: document.getElementById('adv-r-lower-phase').value,
+      advLUpperType: document.getElementById('adv-l-upper-type').value,
+      advLUpperPhase: document.getElementById('adv-l-upper-phase').value,
+      advLLowerType: document.getElementById('adv-l-lower-type').value,
+      advLLowerPhase: document.getElementById('adv-l-lower-phase').value,
       bodyEdema: document.getElementById('body-edema').value,
       bodyHeartMurmur: document.getElementById('body-heart-murmur').value,
       bodyStatusNote: document.getElementById('body-status-note').value,

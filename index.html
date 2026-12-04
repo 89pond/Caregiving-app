@@ -208,11 +208,44 @@
               <div class="field"><label>咳（有無・性状）</label><input type="text" id="body-cough" maxlength="20" placeholder="例: なし / 乾性"></div>
               <div class="field"><label>痰（有無・性状）</label><input type="text" id="body-sputum" maxlength="20" placeholder="例: なし / 白色粘稠"></div>
               <div class="field"><label>呼吸音（右 / 左）</label><input type="text" id="body-breath-sound" placeholder="例: 清 / 清"></div>
-              <div class="field"><label>副雑音（右：上・中・下葉）</label><input type="text" id="body-adventitious-r" placeholder="例: なし"></div>
-              <div class="field"><label>副雑音（左：上・下葉）</label><input type="text" id="body-adventitious-l" placeholder="例: なし"></div>
               <div class="field"><label>浮腫（有無・部位）</label><input type="text" id="body-edema" maxlength="35" placeholder="例: なし / 両下腿"></div>
               <div class="field"><label>心雑音</label>
                 <select id="body-heart-murmur"><option value="">-</option><option value="なし">なし</option><option value="あり">あり</option></select>
+              </div>
+            </div>
+            <div class="sub-section">
+              <h3>副雑音</h3>
+              <div class="grid-2">
+                <div class="field"><label>右 上葉</label>
+                  <div class="time-range">
+                    <select id="adv-r-upper-type"><option value="">-</option><option value="なし">なし</option><option value="水泡音">水泡音</option><option value="捻髪音">捻髪音</option><option value="いびき音">いびき音</option><option value="笛音">笛音</option></select>
+                    <select id="adv-r-upper-phase"><option value="">呼吸位相</option><option value="吸気">吸気</option><option value="呼気">呼気</option><option value="吸気・呼気">吸気・呼気</option></select>
+                  </div>
+                </div>
+                <div class="field"><label>右 中葉</label>
+                  <div class="time-range">
+                    <select id="adv-r-middle-type"><option value="">-</option><option value="なし">なし</option><option value="水泡音">水泡音</option><option value="捻髪音">捻髪音</option><option value="いびき音">いびき音</option><option value="笛音">笛音</option></select>
+                    <select id="adv-r-middle-phase"><option value="">呼吸位相</option><option value="吸気">吸気</option><option value="呼気">呼気</option><option value="吸気・呼気">吸気・呼気</option></select>
+                  </div>
+                </div>
+                <div class="field"><label>右 下葉</label>
+                  <div class="time-range">
+                    <select id="adv-r-lower-type"><option value="">-</option><option value="なし">なし</option><option value="水泡音">水泡音</option><option value="捻髪音">捻髪音</option><option value="いびき音">いびき音</option><option value="笛音">笛音</option></select>
+                    <select id="adv-r-lower-phase"><option value="">呼吸位相</option><option value="吸気">吸気</option><option value="呼気">呼気</option><option value="吸気・呼気">吸気・呼気</option></select>
+                  </div>
+                </div>
+                <div class="field"><label>左 上葉</label>
+                  <div class="time-range">
+                    <select id="adv-l-upper-type"><option value="">-</option><option value="なし">なし</option><option value="水泡音">水泡音</option><option value="捻髪音">捻髪音</option><option value="いびき音">いびき音</option><option value="笛音">笛音</option></select>
+                    <select id="adv-l-upper-phase"><option value="">呼吸位相</option><option value="吸気">吸気</option><option value="呼気">呼気</option><option value="吸気・呼気">吸気・呼気</option></select>
+                  </div>
+                </div>
+                <div class="field"><label>左 下葉</label>
+                  <div class="time-range">
+                    <select id="adv-l-lower-type"><option value="">-</option><option value="なし">なし</option><option value="水泡音">水泡音</option><option value="捻髪音">捻髪音</option><option value="いびき音">いびき音</option><option value="笛音">笛音</option></select>
+                    <select id="adv-l-lower-phase"><option value="">呼吸位相</option><option value="吸気">吸気</option><option value="呼気">呼気</option><option value="吸気・呼気">吸気・呼気</option></select>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="field mt-sm"><label>身体状況 特記（200文字以内）</label><input type="text" id="body-status-note" maxlength="200"></div>
