@@ -263,9 +263,12 @@
     document.getElementById('body-resp-rate').value = r.bodyRespRate || '';
     document.getElementById('body-resp-state').value = r.bodyRespState || '';
     document.getElementById('body-wheeze').value = r.bodyWheeze || '';
+    document.getElementById('body-cough-type').value = r.bodyCoughType || '';
     document.getElementById('body-cough').value = r.bodyCough || '';
+    document.getElementById('body-sputum-type').value = r.bodySputumType || '';
     document.getElementById('body-sputum').value = r.bodySputum || '';
-    document.getElementById('body-breath-sound').value = r.bodyBreathSound || '';
+    document.getElementById('body-breath-r').value = r.bodyBreathR || '';
+    document.getElementById('body-breath-l').value = r.bodyBreathL || '';
     document.getElementById('adv-r-upper-type').value = r.advRUpperType || '';
     document.getElementById('adv-r-upper-phase').value = r.advRUpperPhase || '';
     document.getElementById('adv-r-middle-type').value = r.advRMiddleType || '';
@@ -395,9 +398,12 @@
       bodyRespRate: document.getElementById('body-resp-rate').value,
       bodyRespState: document.getElementById('body-resp-state').value,
       bodyWheeze: document.getElementById('body-wheeze').value,
+      bodyCoughType: document.getElementById('body-cough-type').value,
       bodyCough: document.getElementById('body-cough').value,
+      bodySputumType: document.getElementById('body-sputum-type').value,
       bodySputum: document.getElementById('body-sputum').value,
-      bodyBreathSound: document.getElementById('body-breath-sound').value,
+      bodyBreathR: document.getElementById('body-breath-r').value,
+      bodyBreathL: document.getElementById('body-breath-l').value,
       advRUpperType: document.getElementById('adv-r-upper-type').value,
       advRUpperPhase: document.getElementById('adv-r-upper-phase').value,
       advRMiddleType: document.getElementById('adv-r-middle-type').value,
