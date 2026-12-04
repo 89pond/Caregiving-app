@@ -231,6 +231,7 @@
     document.getElementById('service-date').value = r.serviceDate || '';
     document.getElementById('start-time').value = r.startTime || '';
     document.getElementById('end-time').value = r.endTime || '';
+    document.getElementById('record-type').value = r.recordType || '介護記録紙';
     setRadio('billingType', r.billingType || '介護保険');
     document.getElementById('actual-in-time').value = r.actualInTime || '';
     document.getElementById('actual-out-time').value = r.actualOutTime || '';
@@ -297,6 +298,26 @@
     document.getElementById('condition-status').value = r.conditionStatus || '安定';
     document.getElementById('importance-level').value = r.importanceLevel || '1';
 
+    document.getElementById('kango-resp-rate').value = r.kangoRespRate || '';
+    document.getElementById('kango-resp-note').value = r.kangoRespNote || '';
+    document.getElementById('kango-skin').value = r.kangoSkin || '';
+    document.getElementById('kango-pain').value = r.kangoPain || '';
+    document.getElementById('kango-bs').value = r.kangoBs || '';
+    document.getElementById('kango-bs-time').value = r.kangoBsTime || '';
+    document.getElementById('kango-sleep').value = r.kangoSleep || '';
+    document.getElementById('kango-foley-vol').value = r.kangoFoleyVol || '';
+    document.getElementById('kango-foley-state').value = r.kangoFoleyState || '';
+    setCheckboxes('kangoCare', r.kangoCare || []);
+    document.getElementById('kango-care-detail').value = r.kangoCareDetail || '';
+    document.getElementById('riha-count').value = r.rihaCount || '';
+    setCheckboxes('rihaItems', r.rihaItems || []);
+    document.getElementById('riha-note').value = r.rihaNote || '';
+    document.getElementById('seishin-place').value = r.seishinPlace || '';
+    document.getElementById('seishin-next-date').value = r.seishinNextDate || '';
+    document.getElementById('seishin-life').value = r.seishinLife || '';
+    document.getElementById('seishin-mental').value = r.seishinMental || '';
+    document.getElementById('seishin-care').value = r.seishinCare || '';
+
     updateStatusBadge(r.status);
     switchView('form');
   }
@@ -322,6 +343,7 @@
       serviceDate: document.getElementById('service-date').value,
       startTime: document.getElementById('start-time').value,
       endTime: document.getElementById('end-time').value,
+      recordType: document.getElementById('record-type').value,
       billingType: getRadio('billingType'),
       actualInTime: document.getElementById('actual-in-time').value,
       actualOutTime: document.getElementById('actual-out-time').value,
@@ -387,6 +409,26 @@
       handoverMsg: document.getElementById('handover-msg').value,
       conditionStatus: document.getElementById('condition-status').value,
       importanceLevel: document.getElementById('importance-level').value,
+
+      kangoRespRate: document.getElementById('kango-resp-rate').value,
+      kangoRespNote: document.getElementById('kango-resp-note').value,
+      kangoSkin: document.getElementById('kango-skin').value,
+      kangoPain: document.getElementById('kango-pain').value,
+      kangoBs: document.getElementById('kango-bs').value,
+      kangoBsTime: document.getElementById('kango-bs-time').value,
+      kangoSleep: document.getElementById('kango-sleep').value,
+      kangoFoleyVol: document.getElementById('kango-foley-vol').value,
+      kangoFoleyState: document.getElementById('kango-foley-state').value,
+      kangoCare: getCheckboxes('kangoCare'),
+      kangoCareDetail: document.getElementById('kango-care-detail').value,
+      rihaCount: document.getElementById('riha-count').value,
+      rihaItems: getCheckboxes('rihaItems'),
+      rihaNote: document.getElementById('riha-note').value,
+      seishinPlace: document.getElementById('seishin-place').value,
+      seishinNextDate: document.getElementById('seishin-next-date').value,
+      seishinLife: document.getElementById('seishin-life').value,
+      seishinMental: document.getElementById('seishin-mental').value,
+      seishinCare: document.getElementById('seishin-care').value,
     };
   }
 
@@ -416,13 +458,14 @@
         </div>
         <table class="print-table">
           <tr><th>利用者名</th><td>${escapeHTML(r.userName)} 様</td><th>担当職員</th><td>${escapeHTML(r.staffNames)}</td></tr>
-          <tr><th>算定区分</th><td>${escapeHTML(r.billingType)}</td><th>入退室打刻</th><td>入室 ${escapeHTML(r.actualInTime || '-')} / 退室 ${escapeHTML(r.actualOutTime || '-')}</td></tr>
+          <tr><th>算定区分</th><td>${escapeHTML(r.billingType)} (${escapeHTML(r.recordType || '介護記録紙')})</td><th>入退室打刻</th><td>入室 ${escapeHTML(r.actualInTime || '-')} / 退室 ${escapeHTML(r.actualOutTime || '-')}</td></tr>
           <tr><th>算定項目</th><td colspan="3">基本: ${escapeHTML(r.serviceCodeMain)} ／ 加算: ${escapeHTML(r.serviceCodeAdd)}</td></tr>
           <tr><th>バイタル</th><td colspan="3">体温:${escapeHTML(r.vitalTemp)}℃ 脈拍:${escapeHTML(r.vitalPulse)} 血圧:${escapeHTML(r.vitalBpHigh)}/${escapeHTML(r.vitalBpLow)} SpO2:${escapeHTML(r.vitalSpo2)}%</td></tr>
           <tr><th>事前チェック</th><td colspan="3">${escapeHTML(r.precheck.join('、'))} ${escapeHTML(r.precheckNote)}</td></tr>
           <tr><th>身体介護1</th><td colspan="3">排泄:[${escapeHTML(r.excretion.join(','))}] 食事:[${escapeHTML(r.mealType.join(','))} 摂取:${escapeHTML(r.mealIntake)} 水分:${escapeHTML(r.waterIntake)}ml] 移動/整容:[${escapeHTML(r.mobility.concat(r.grooming).join(','))}]</td></tr>
           <tr><th>身体介護2・3</th><td colspan="3">${escapeHTML(r.care2.concat(r.care3).join('、'))}</td></tr>
           <tr><th>生活援助</th><td colspan="3">${escapeHTML(r.life.join('、'))} ${r.shopChange ? `(預り:${r.shopDeposit}円 買物:${r.shopSpent}円 おつり:${r.shopChange})` : ''}</td></tr>
+          ${(r.kangoCare.length || r.kangoBs || r.rihaItems.length || r.seishinCare) ? `<tr><th>看護・リハ・精神</th><td colspan="3">${r.kangoBs ? `血糖:${escapeHTML(r.kangoBs)} ` : ''}${escapeHTML(r.kangoCare.concat(r.rihaItems).join('、'))} ${escapeHTML(r.kangoCareDetail)} ${escapeHTML(r.seishinCare)}</td></tr>` : ''}
           <tr><th>詳細報告</th><td colspan="3">${escapeHTML(r.detailReport)}</td></tr>
           <tr><th>ご家族への連絡</th><td colspan="3">${escapeHTML(r.familyMsg)}</td></tr>
           <tr><th>申送り・状況</th><td colspan="3">[${escapeHTML(r.conditionStatus)}] ${escapeHTML(r.handoverMsg)}</td></tr>
@@ -442,18 +485,19 @@
     }
     const headers = [
       'ID', '状態', '提供日', '開始時刻', '終了時刻', '入室打刻', '退室打刻',
-      '利用者名', '訪問職員', '算定区分', '基本項目', '加算項目',
+      '利用者名', '訪問職員', '記録紙タイプ', '算定区分', '基本項目', '加算項目',
       '体温', '脈拍', '血圧最高', '血圧最低', 'SpO2',
       '事前チェック', '排泄介助', '食事介助', '水分摂取ml', '移動・整容',
-      '身体介護2', '身体介護3', '生活援助', '詳細報告', 'ご家族への連絡', '申送り事項', '状況', '重要度', '退出確認'
+      '身体介護2', '身体介護3', '生活援助', '看護処置・検査', '血糖値', 'リハ回数・内容', '精神看護内容', '詳細報告', 'ご家族への連絡', '申送り事項', '状況', '重要度', '退出確認'
     ];
     const rows = records.map(r => [
       r.id, r.status, r.serviceDate, r.startTime, r.endTime, r.actualInTime, r.actualOutTime,
-      r.userName, r.staffNames, r.billingType, r.serviceCodeMain, r.serviceCodeAdd,
+      r.userName, r.staffNames, r.recordType || '介護記録紙', r.billingType, r.serviceCodeMain, r.serviceCodeAdd,
       r.vitalTemp, r.vitalPulse, r.vitalBpHigh, r.vitalBpLow, r.vitalSpo2,
       (r.precheck || []).join('/'), (r.excretion || []).join('/'), (r.mealType || []).join('/'), r.waterIntake,
       (r.mobility || []).concat(r.grooming || []).join('/'),
       (r.care2 || []).join('/'), (r.care3 || []).join('/'), (r.life || []).join('/'),
+      (r.kangoCare || []).join('/'), r.kangoBs, `${r.rihaCount ? r.rihaCount + '回 ' : ''}${(r.rihaItems || []).join('/')}`, r.seishinCare,
       r.detailReport, r.familyMsg, r.handoverMsg, r.conditionStatus, r.importanceLevel, (r.exitCheck || []).join('/')
     ]);
 

@@ -83,6 +83,15 @@
               </div>
             </div>
             <div class="field">
+              <label>記録紙タイプ</label>
+              <select id="record-type">
+                <option value="介護記録紙">介護記録紙</option>
+                <option value="看護記録紙">看護記録紙</option>
+                <option value="リハ記録紙">リハ記録紙</option>
+                <option value="精神記録紙">精神記録紙</option>
+              </select>
+            </div>
+            <div class="field">
               <label>算定区分</label>
               <div class="radio-group">
                 <label><input type="radio" name="billingType" value="介護保険" checked> 介護保険</label>
@@ -314,9 +323,75 @@
           <div class="field mt-sm"><label>生活援助 特記</label><input type="text" id="life-note" maxlength="200"></div>
         </div>
 
+        <!-- 看護・精神・リハ追加項目（manual04_1対応） -->
+        <div class="card">
+          <h2 class="card-title">9. 看護・リハ・精神 記録項目（該当時のみ入力）</h2>
+
+          <details class="sub-details">
+            <summary><strong>【看護】身体状況・血糖・睡眠・フォーレ</strong></summary>
+            <div class="grid-3 mt-sm">
+              <div class="field"><label>呼吸数 (回/分)</label><input type="number" id="kango-resp-rate" min="0"></div>
+              <div class="field"><label>呼吸状態・咳・痰</label><input type="text" id="kango-resp-note" placeholder="例: 咳なし、痰少"></div>
+              <div class="field"><label>浮腫・皮膚状態</label><input type="text" id="kango-skin" placeholder="例: 下肢浮腫(-)、乾燥"></div>
+              <div class="field"><label>疼痛（部位・状態）</label><input type="text" id="kango-pain" placeholder="例: 膝 軽度"></div>
+              <div class="field"><label>血糖値 (mg/dL)</label><input type="number" id="kango-bs" min="0"></div>
+              <div class="field"><label>食後経過 / 計測時刻</label><input type="text" id="kango-bs-time" placeholder="例: 食後2h (14:00)"></div>
+              <div class="field"><label>睡眠状態・眠剤</label><input type="text" id="kango-sleep" placeholder="例: 良好"></div>
+              <div class="field"><label>フォーレ排尿量 (ml)</label><input type="number" id="kango-foley-vol" min="0"></div>
+              <div class="field"><label>フォーレ性状</label><input type="text" id="kango-foley-state" placeholder="例: 混濁なし"></div>
+            </div>
+          </details>
+
+          <details class="sub-details mt-sm">
+            <summary><strong>【看護】処置・医療機器管理・検査</strong></summary>
+            <div class="checkbox-grid mt-sm">
+              <label><input type="checkbox" name="kangoCare" value="排便処置(下剤/座薬/浣腸/摘便)"> 排便処置</label>
+              <label><input type="checkbox" name="kangoCare" value="創傷・褥瘡・皮膚処置"> 創傷・褥瘡処置</label>
+              <label><input type="checkbox" name="kangoCare" value="投薬・点滴管理"> 投薬・点滴管理</label>
+              <label><input type="checkbox" name="kangoCare" value="吸引・吸入"> 吸引・吸入</label>
+              <label><input type="checkbox" name="kangoCare" value="カテーテル交換・膀胱洗浄"> カテーテル・膀胱洗浄</label>
+              <label><input type="checkbox" name="kangoCare" value="在宅酸素療法(HOT)"> 在宅酸素(HOT)</label>
+              <label><input type="checkbox" name="kangoCare" value="医療機器操作・管理指導"> 医療機器管理指導</label>
+              <label><input type="checkbox" name="kangoCare" value="検体検査"> 検体検査</label>
+              <label><input type="checkbox" name="kangoCare" value="死後処置(エンゼルケア)"> 死後処置</label>
+            </div>
+            <div class="field mt-sm">
+              <label>処置・機器・検査 詳細（酸素流量・薬剤・家族指導など）</label>
+              <input type="text" id="kango-care-detail" maxlength="200">
+            </div>
+          </details>
+
+          <details class="sub-details mt-sm">
+            <summary><strong>【リハ】訪問リハビリテーション（身体・指導）</strong></summary>
+            <div class="grid-2 mt-sm">
+              <div class="field"><label>訪問リハ回数（1回20分）</label><input type="number" id="riha-count" min="0" placeholder="例: 2"></div>
+            </div>
+            <div class="checkbox-grid mt-sm">
+              <label><input type="checkbox" name="rihaItems" value="基本動作(寝返り/起居/座位/立位/歩行)"> 基本動作練習</label>
+              <label><input type="checkbox" name="rihaItems" value="日常生活動作(食事/入浴/トイレ/着衣/嚥下)"> 日常生活動作</label>
+              <label><input type="checkbox" name="rihaItems" value="廃用性予防(ROMex/ストレッチ/筋力増強)"> ROMex・筋力増強</label>
+              <label><input type="checkbox" name="rihaItems" value="呼吸練習・ポジショニング・マッサージ"> 呼吸・マッサージ</label>
+              <label><input type="checkbox" name="rihaItems" value="高次脳機能障害改善"> 高次脳機能改善</label>
+              <label><input type="checkbox" name="rihaItems" value="QOL向上・社会参加・家族指導"> QOL・家族指導</label>
+            </div>
+            <div class="field mt-sm"><label>リハ 特記</label><input type="text" id="riha-note" maxlength="200"></div>
+          </details>
+
+          <details class="sub-details mt-sm">
+            <summary><strong>【精神】精神訪看記録書II</strong></summary>
+            <div class="grid-2 mt-sm">
+              <div class="field"><label>訪問先</label><input type="text" id="seishin-place" placeholder="例: 自宅"></div>
+              <div class="field"><label>次回訪問予定</label><input type="date" id="seishin-next-date"></div>
+            </div>
+            <div class="field mt-sm"><label>食生活・清潔・排泄・睡眠・生活リズム</label><input type="text" id="seishin-life" maxlength="200"></div>
+            <div class="field mt-sm"><label>精神状態・服薬等の状況・対人関係</label><input type="text" id="seishin-mental" maxlength="200"></div>
+            <div class="field mt-sm"><label>実施した看護内容</label><input type="text" id="seishin-care" maxlength="200"></div>
+          </details>
+        </div>
+
         <!-- 詳細報告・退出確認・申送り -->
         <div class="card">
-          <h2 class="card-title">9. 詳細報告・退出確認・申送り</h2>
+          <h2 class="card-title">10. 詳細報告・退出確認・申送り</h2>
           <div class="field">
             <label>詳細報告（備考・2000文字以内）</label>
             <textarea id="detail-report" maxlength="2000" rows="3"></textarea>
