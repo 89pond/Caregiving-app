@@ -551,6 +551,18 @@
       </div>
 
       <div class="card">
+        <h2 class="card-title">端末間データ共有（バックアップ・マージ）</h2>
+        <p class="desc">記録データ・利用者マスタ・プルダウン設定をまとめてJSONファイルに出力し、他の端末に取り込んでマージできます。</p>
+        <div class="action-row">
+          <button type="button" id="btn-export-json" class="btn btn-primary">全データをエクスポート (JSON)</button>
+        </div>
+        <div class="action-row mt-sm">
+          <input type="file" id="json-import-file" accept=".json">
+          <button type="button" id="btn-import-json" class="btn btn-secondary">他端末データをインポート（マージ）</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h2 class="card-title">データ管理（ローカル保存）</h2>
         <p class="desc">データはブラウザ内（localStorage）に自動保存されており、リロードしても消えません。</p>
         <div class="action-row">

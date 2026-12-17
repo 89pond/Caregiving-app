@@ -224,6 +224,8 @@
     // CSV出力・インポート・初期化
     document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
     document.getElementById('btn-import-csv').addEventListener('click', importCSV);
+    document.getElementById('btn-export-json')?.addEventListener('click', exportJSON);
+    document.getElementById('btn-import-json')?.addEventListener('click', importJSON);
 
     // マスタ管理
     document.getElementById('master-key-select')?.addEventListener('change', renderMasterManager);
@@ -802,6 +804,86 @@
       renderUserSelect();
       renderImportedUsersInfo();
       alert(`${imported.length} 名の利用者データを取り込みました。`);
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function exportJSON() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      records,
+      users,
+      masters
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kaigo_backup_${todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON() {
+    const fileInput = document.getElementById('json-import-file');
+    const file = fileInput?.files[0];
+    if (!file) {
+      alert('JSONファイルを選択してください。');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        let addedRec = 0, updatedRec = 0, addedUser = 0;
+
+        if (Array.isArray(data.records)) {
+          data.records.forEach(inc => {
+            if (!inc || !inc.id) return;
+            const idx = records.findIndex(r => r.id === inc.id);
+            if (idx === -1) {
+              records.push(inc);
+              addedRec++;
+            } else if ((inc.updatedAt || '') > (records[idx].updatedAt || '')) {
+              records[idx] = inc;
+              updatedRec++;
+            }
+          });
+          saveRecords();
+        }
+
+        if (Array.isArray(data.users)) {
+          data.users.forEach(u => {
+            if (u && u.name && !users.some(ex => ex.name === u.name)) {
+              users.push(u);
+              addedUser++;
+            }
+          });
+          saveUsers();
+          renderUserSelect();
+          renderImportedUsersInfo();
+        }
+
+        if (data.masters && typeof data.masters === 'object') {
+          Object.keys(data.masters).forEach(k => {
+            if (Array.isArray(data.masters[k])) {
+              if (!Array.isArray(masters[k])) masters[k] = [];
+              data.masters[k].forEach(opt => {
+                if (!masters[k].includes(opt)) masters[k].push(opt);
+              });
+            }
+          });
+          saveMasters();
+          renderAllMasterSelects();
+          renderMasterManager();
+        }
+
+        renderRecordList();
+        fileInput.value = '';
+        alert(`マージが完了しました！\n・新規記録追加: ${addedRec}件\n・記録更新: ${updatedRec}件\n・利用者追加: ${addedUser}名\n・プルダウン設定: 反映済`);
+      } catch {
+        alert('JSONファイルの読み込みに失敗しました。正しいバックアップファイルか確認してください。');
+      }
     };
     reader.readAsText(file, 'UTF-8');
   }
